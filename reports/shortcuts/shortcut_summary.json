@@ -1,0 +1,211 @@
+[
+  {
+    "study": "figshare",
+    "protocol": "F-P",
+    "features": "intensity",
+    "accuracy_mean": 0.792,
+    "accuracy_sd": 0.023,
+    "macro_f1_mean": 0.7682,
+    "chance_accuracy": 0.465,
+    "test_n": 613.6667,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-P",
+    "features": "metadata",
+    "accuracy_mean": 0.598,
+    "accuracy_sd": 0.0254,
+    "macro_f1_mean": 0.5426,
+    "chance_accuracy": 0.465,
+    "test_n": 613.6667,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-P",
+    "features": "thumb8",
+    "accuracy_mean": 0.7626,
+    "accuracy_sd": 0.0135,
+    "macro_f1_mean": 0.7378,
+    "chance_accuracy": 0.465,
+    "test_n": 613.6667,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-R",
+    "features": "intensity",
+    "accuracy_mean": 0.8515,
+    "accuracy_sd": 0.0219,
+    "macro_f1_mean": 0.8342,
+    "chance_accuracy": 0.4649,
+    "test_n": 613.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-R",
+    "features": "metadata",
+    "accuracy_mean": 0.5998,
+    "accuracy_sd": 0.0038,
+    "macro_f1_mean": 0.5501,
+    "chance_accuracy": 0.4649,
+    "test_n": 613.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-R",
+    "features": "thumb8",
+    "accuracy_mean": 0.8151,
+    "accuracy_sd": 0.0041,
+    "macro_f1_mean": 0.7892,
+    "chance_accuracy": 0.4649,
+    "test_n": 613.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-X (trained F-P)",
+    "features": "intensity",
+    "accuracy_mean": 0.2657,
+    "accuracy_sd": 0.014,
+    "macro_f1_mean": 0.2353,
+    "chance_accuracy": 0.769,
+    "test_n": 394.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-X (trained F-P)",
+    "features": "metadata",
+    "accuracy_mean": 0.1007,
+    "accuracy_sd": 0.0689,
+    "macro_f1_mean": 0.105,
+    "chance_accuracy": 0.769,
+    "test_n": 394.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "figshare",
+    "protocol": "F-X (trained F-P)",
+    "features": "thumb8",
+    "accuracy_mean": 0.2733,
+    "accuracy_sd": 0.0064,
+    "macro_f1_mean": 0.2285,
+    "chance_accuracy": 0.769,
+    "test_n": 394.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-A",
+    "features": "intensity",
+    "accuracy_mean": 0.846,
+    "accuracy_sd": 0.004,
+    "macro_f1_mean": 0.8414,
+    "chance_accuracy": 0.25,
+    "test_n": 1600.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-A",
+    "features": "metadata",
+    "accuracy_mean": 0.6579,
+    "accuracy_sd": 0.0103,
+    "macro_f1_mean": 0.6476,
+    "chance_accuracy": 0.25,
+    "test_n": 1600.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-A",
+    "features": "thumb8",
+    "accuracy_mean": 0.6704,
+    "accuracy_sd": 0.0069,
+    "macro_f1_mean": 0.662,
+    "chance_accuracy": 0.25,
+    "test_n": 1600.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-A binary tumour-vs-none",
+    "features": "metadata",
+    "accuracy_mean": 0.9327,
+    "accuracy_sd": 0.0018,
+    "macro_f1_mean": 0.9168,
+    "chance_accuracy": 0.75,
+    "test_n": 1600.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-B",
+    "features": "intensity",
+    "accuracy_mean": 0.7713,
+    "accuracy_sd": 0.0121,
+    "macro_f1_mean": 0.7718,
+    "chance_accuracy": 0.25,
+    "test_n": 1440.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-B",
+    "features": "metadata",
+    "accuracy_mean": 0.6812,
+    "accuracy_sd": 0.0108,
+    "macro_f1_mean": 0.6789,
+    "chance_accuracy": 0.25,
+    "test_n": 1440.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-B",
+    "features": "thumb8",
+    "accuracy_mean": 0.7116,
+    "accuracy_sd": 0.0038,
+    "macro_f1_mean": 0.7071,
+    "chance_accuracy": 0.25,
+    "test_n": 1440.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-C",
+    "features": "intensity",
+    "accuracy_mean": 0.7264,
+    "accuracy_sd": 0.0334,
+    "macro_f1_mean": 0.7266,
+    "chance_accuracy": 0.25,
+    "test_n": 1440.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-C",
+    "features": "metadata",
+    "accuracy_mean": 0.6546,
+    "accuracy_sd": 0.0159,
+    "macro_f1_mean": 0.6552,
+    "chance_accuracy": 0.25,
+    "test_n": 1440.0,
+    "n_seeds": 3
+  },
+  {
+    "study": "kaggle",
+    "protocol": "K-C",
+    "features": "thumb8",
+    "accuracy_mean": 0.6792,
+    "accuracy_sd": 0.0414,
+    "macro_f1_mean": 0.6732,
+    "chance_accuracy": 0.25,
+    "test_n": 1440.0,
+    "n_seeds": 3
+  }
+]

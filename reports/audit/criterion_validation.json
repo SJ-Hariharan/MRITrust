@@ -1,0 +1,46 @@
+{
+  "primary_edges_between_linked_kaggle_images": 2399,
+  "of_which_join_different_patients": 0,
+  "highpass_ncc_128": {
+    "kaggle_to_figshare_links (known copies)": {
+      "n": 300,
+      "q0": 0.497,
+      "q5": 0.715,
+      "q25": 0.999,
+      "q50": 0.999,
+      "q75": 0.999,
+      "q95": 0.999,
+      "q100": 1.0
+    },
+    "figshare_same_patient_primary_edges (adjacent slices)": {
+      "n": 200,
+      "q0": 0.329,
+      "q5": 0.578,
+      "q25": 0.68,
+      "q50": 0.737,
+      "q75": 0.773,
+      "q95": 0.834,
+      "q100": 0.862
+    },
+    "random_figshare_pairs (negatives)": {
+      "n": 200,
+      "q0": -0.037,
+      "q5": 0.007,
+      "q25": 0.021,
+      "q50": 0.031,
+      "q75": 0.064,
+      "q95": 0.106,
+      "q100": 0.312
+    },
+    "kaggle_notumor_primary_edges": {
+      "n": 300,
+      "q0": 0.731,
+      "q5": 0.822,
+      "q25": 0.919,
+      "q50": 0.96,
+      "q75": 0.983,
+      "q95": 0.998,
+      "q100": 1.0
+    }
+  }
+}

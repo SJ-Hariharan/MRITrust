@@ -1,0 +1,531 @@
+{
+  "K-A_seed0": {
+    "description": "Kaggle v2 official split (conventional, leaky)",
+    "counts": {
+      "test": {
+        "glioma": 400,
+        "meningioma": 400,
+        "notumor": 400,
+        "pituitary": 400
+      },
+      "train": {
+        "glioma": 1120,
+        "meningioma": 1120,
+        "notumor": 1120,
+        "pituitary": 1120
+      },
+      "val": {
+        "glioma": 280,
+        "meningioma": 280,
+        "notumor": 280,
+        "pituitary": 280
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 619,
+        "train&val": 497,
+        "val&test": 216
+      },
+      "linked_pid": {
+        "train&test": 209,
+        "train&val": 204,
+        "val&test": 186
+      }
+    }
+  },
+  "K-A_seed1": {
+    "description": "Kaggle v2 official split (conventional, leaky)",
+    "counts": {
+      "test": {
+        "glioma": 400,
+        "meningioma": 400,
+        "notumor": 400,
+        "pituitary": 400
+      },
+      "train": {
+        "glioma": 1120,
+        "meningioma": 1120,
+        "notumor": 1120,
+        "pituitary": 1120
+      },
+      "val": {
+        "glioma": 280,
+        "meningioma": 280,
+        "notumor": 280,
+        "pituitary": 280
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 629,
+        "train&val": 515,
+        "val&test": 204
+      },
+      "linked_pid": {
+        "train&test": 209,
+        "train&val": 208,
+        "val&test": 191
+      }
+    }
+  },
+  "K-A_seed2": {
+    "description": "Kaggle v2 official split (conventional, leaky)",
+    "counts": {
+      "test": {
+        "glioma": 400,
+        "meningioma": 400,
+        "notumor": 400,
+        "pituitary": 400
+      },
+      "train": {
+        "glioma": 1120,
+        "meningioma": 1120,
+        "notumor": 1120,
+        "pituitary": 1120
+      },
+      "val": {
+        "glioma": 280,
+        "meningioma": 280,
+        "notumor": 280,
+        "pituitary": 280
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 615,
+        "train&val": 493,
+        "val&test": 234
+      },
+      "linked_pid": {
+        "train&test": 208,
+        "train&val": 194,
+        "val&test": 183
+      }
+    }
+  },
+  "K-B_seed0": {
+    "description": "Kaggle v2 regrouped, duplicate-aware",
+    "counts": {
+      "test": {
+        "glioma": 360,
+        "meningioma": 360,
+        "notumor": 360,
+        "pituitary": 360
+      },
+      "train": {
+        "glioma": 1152,
+        "meningioma": 1152,
+        "notumor": 1152,
+        "pituitary": 1152
+      },
+      "val": {
+        "glioma": 288,
+        "meningioma": 288,
+        "notumor": 288,
+        "pituitary": 288
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 192,
+        "train&val": 174,
+        "val&test": 153
+      }
+    }
+  },
+  "K-B_seed1": {
+    "description": "Kaggle v2 regrouped, duplicate-aware",
+    "counts": {
+      "test": {
+        "glioma": 360,
+        "meningioma": 360,
+        "notumor": 360,
+        "pituitary": 360
+      },
+      "train": {
+        "glioma": 1152,
+        "meningioma": 1152,
+        "notumor": 1152,
+        "pituitary": 1152
+      },
+      "val": {
+        "glioma": 288,
+        "meningioma": 288,
+        "notumor": 288,
+        "pituitary": 288
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 198,
+        "train&val": 183,
+        "val&test": 166
+      }
+    }
+  },
+  "K-B_seed2": {
+    "description": "Kaggle v2 regrouped, duplicate-aware",
+    "counts": {
+      "test": {
+        "glioma": 360,
+        "meningioma": 360,
+        "notumor": 360,
+        "pituitary": 360
+      },
+      "train": {
+        "glioma": 1152,
+        "meningioma": 1152,
+        "notumor": 1152,
+        "pituitary": 1152
+      },
+      "val": {
+        "glioma": 288,
+        "meningioma": 288,
+        "notumor": 288,
+        "pituitary": 288
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 192,
+        "train&val": 185,
+        "val&test": 163
+      }
+    }
+  },
+  "K-C_seed0": {
+    "description": "Kaggle v2 regrouped, duplicate + recovered-patient aware (partial patient coverage)",
+    "counts": {
+      "test": {
+        "glioma": 360,
+        "meningioma": 360,
+        "notumor": 360,
+        "pituitary": 360
+      },
+      "train": {
+        "glioma": 1152,
+        "meningioma": 1152,
+        "notumor": 1152,
+        "pituitary": 1152
+      },
+      "val": {
+        "glioma": 288,
+        "meningioma": 288,
+        "notumor": 288,
+        "pituitary": 288
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  },
+  "K-C_seed1": {
+    "description": "Kaggle v2 regrouped, duplicate + recovered-patient aware (partial patient coverage)",
+    "counts": {
+      "test": {
+        "glioma": 360,
+        "meningioma": 360,
+        "notumor": 360,
+        "pituitary": 360
+      },
+      "train": {
+        "glioma": 1152,
+        "meningioma": 1152,
+        "notumor": 1152,
+        "pituitary": 1152
+      },
+      "val": {
+        "glioma": 288,
+        "meningioma": 288,
+        "notumor": 288,
+        "pituitary": 288
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  },
+  "K-C_seed2": {
+    "description": "Kaggle v2 regrouped, duplicate + recovered-patient aware (partial patient coverage)",
+    "counts": {
+      "test": {
+        "glioma": 360,
+        "meningioma": 360,
+        "notumor": 360,
+        "pituitary": 360
+      },
+      "train": {
+        "glioma": 1152,
+        "meningioma": 1152,
+        "notumor": 1152,
+        "pituitary": 1152
+      },
+      "val": {
+        "glioma": 288,
+        "meningioma": 288,
+        "notumor": 288,
+        "pituitary": 288
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  },
+  "F-R_seed0": {
+    "description": "Figshare random image-level split (leaky)",
+    "counts": {
+      "test": {
+        "glioma": 285,
+        "meningioma": 142,
+        "pituitary": 186
+      },
+      "train": {
+        "glioma": 913,
+        "meningioma": 452,
+        "pituitary": 595
+      },
+      "val": {
+        "glioma": 228,
+        "meningioma": 114,
+        "pituitary": 149
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 44,
+        "train&val": 39,
+        "val&test": 14
+      },
+      "linked_pid": {
+        "train&test": 189,
+        "train&val": 184,
+        "val&test": 171
+      }
+    }
+  },
+  "F-R_seed1": {
+    "description": "Figshare random image-level split (leaky)",
+    "counts": {
+      "test": {
+        "glioma": 285,
+        "meningioma": 142,
+        "pituitary": 186
+      },
+      "train": {
+        "glioma": 912,
+        "meningioma": 452,
+        "pituitary": 596
+      },
+      "val": {
+        "glioma": 229,
+        "meningioma": 114,
+        "pituitary": 148
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 46,
+        "train&val": 38,
+        "val&test": 15
+      },
+      "linked_pid": {
+        "train&test": 192,
+        "train&val": 180,
+        "val&test": 162
+      }
+    }
+  },
+  "F-R_seed2": {
+    "description": "Figshare random image-level split (leaky)",
+    "counts": {
+      "test": {
+        "glioma": 285,
+        "meningioma": 142,
+        "pituitary": 186
+      },
+      "train": {
+        "glioma": 912,
+        "meningioma": 452,
+        "pituitary": 596
+      },
+      "val": {
+        "glioma": 229,
+        "meningioma": 114,
+        "pituitary": 148
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 48,
+        "train&val": 38,
+        "val&test": 16
+      },
+      "linked_pid": {
+        "train&test": 194,
+        "train&val": 180,
+        "val&test": 162
+      }
+    }
+  },
+  "F-P_seed0": {
+    "description": "Figshare patient-grouped split",
+    "counts": {
+      "test": {
+        "glioma": 286,
+        "meningioma": 141,
+        "pituitary": 187
+      },
+      "train": {
+        "glioma": 912,
+        "meningioma": 454,
+        "pituitary": 592
+      },
+      "val": {
+        "glioma": 228,
+        "meningioma": 113,
+        "pituitary": 151
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  },
+  "F-P_seed1": {
+    "description": "Figshare patient-grouped split",
+    "counts": {
+      "test": {
+        "glioma": 284,
+        "meningioma": 142,
+        "pituitary": 187
+      },
+      "train": {
+        "glioma": 914,
+        "meningioma": 453,
+        "pituitary": 592
+      },
+      "val": {
+        "glioma": 228,
+        "meningioma": 113,
+        "pituitary": 151
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  },
+  "F-P_seed2": {
+    "description": "Figshare patient-grouped split",
+    "counts": {
+      "test": {
+        "glioma": 286,
+        "meningioma": 141,
+        "pituitary": 187
+      },
+      "train": {
+        "glioma": 912,
+        "meningioma": 454,
+        "pituitary": 592
+      },
+      "val": {
+        "glioma": 228,
+        "meningioma": 113,
+        "pituitary": 151
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  },
+  "F-X_seed0": {
+    "description": "Cross-source test: non-Figshare Kaggle tumour images (model trained on F-P)",
+    "counts": {
+      "test": {
+        "glioma": 64,
+        "meningioma": 303,
+        "pituitary": 27
+      }
+    },
+    "cross_partition_overlap": {
+      "dup_group": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      },
+      "linked_pid": {
+        "train&test": 0,
+        "train&val": 0,
+        "val&test": 0
+      }
+    }
+  }
+}

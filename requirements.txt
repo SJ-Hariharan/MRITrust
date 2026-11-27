@@ -1,0 +1,18 @@
+# Exact versions used to produce the committed results (Python 3.12, macOS arm64).
+# Install with: pip install -r requirements.txt && pip install -e . --no-deps
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+scipy==1.18.1
+pillow==13.0.0
+h5py==3.16.0
+pyyaml==6.0.4
+matplotlib==3.11.2
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+kagglehub==1.0.3
+pytest==9.2.0
+httpx==0.28.1

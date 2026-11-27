@@ -1,0 +1,1208 @@
+{
+  "generated_at": "2026-11-27T13:26:27+0530",
+  "images": "F-P seed-0 validation split (not the test split)",
+  "torch": "2.15.0",
+  "device": "cpu",
+  "parameter_randomisation": [
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "trained",
+      "stage": "none",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.099,
+      "pointing_game": 0.4654
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to classifier",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.1205,
+        "median": 0.0979
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3437,
+        "median": 0.2783
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0453,
+      "pointing_game": 0.1748
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.8",
+      "n_images": 492,
+      "spearman": {
+        "n": 491,
+        "mean": 0.0912,
+        "median": 0.0742
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3012,
+        "median": 0.2878
+      },
+      "undefined_spearman": 1,
+      "energy_in_mask_mean": 0.0222,
+      "pointing_game": 0.0711
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.7",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.0112,
+        "median": 0.0399
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3151,
+        "median": 0.3128
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0213,
+      "pointing_game": 0.0691
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.6",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.2809,
+        "median": 0.3605
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3237,
+        "median": 0.3165
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.027,
+      "pointing_game": 0.1179
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.5",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.0936,
+        "median": 0.1039
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3142,
+        "median": 0.3093
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0197,
+      "pointing_game": 0.0528
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.4",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.1075,
+        "median": 0.1064
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2981,
+        "median": 0.2945
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0204,
+      "pointing_game": 0.0467
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.3",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.0799,
+        "median": 0.095
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3063,
+        "median": 0.3047
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.022,
+      "pointing_game": 0.0793
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.2",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.1221,
+        "median": 0.1185
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3479,
+        "median": 0.3455
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0191,
+      "pointing_game": 0.063
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.1",
+      "n_images": 492,
+      "spearman": {
+        "n": 359,
+        "mean": 0.2102,
+        "median": 0.1568
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3126,
+        "median": 0.2879
+      },
+      "undefined_spearman": 133,
+      "energy_in_mask_mean": 0.01,
+      "pointing_game": 0.0325
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "cascading",
+      "stage": "up to features.0",
+      "n_images": 492,
+      "spearman": {
+        "n": 491,
+        "mean": -0.1603,
+        "median": -0.1298
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3224,
+        "median": 0.3122
+      },
+      "undefined_spearman": 1,
+      "energy_in_mask_mean": 0.0054,
+      "pointing_game": 0.0102
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "classifier",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.1205,
+        "median": 0.0979
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3437,
+        "median": 0.2783
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0453,
+      "pointing_game": 0.1748
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.8",
+      "n_images": 492,
+      "spearman": {
+        "n": 383,
+        "mean": 0.1141,
+        "median": 0.0444
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3084,
+        "median": 0.3144
+      },
+      "undefined_spearman": 109,
+      "energy_in_mask_mean": 0.0285,
+      "pointing_game": 0.1057
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.7",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.056,
+        "median": 0.0379
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2662,
+        "median": 0.2695
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0155,
+      "pointing_game": 0.0711
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.6",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.2296,
+        "median": -0.5479
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1857,
+        "median": 0.1705
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0156,
+      "pointing_game": 0.0163
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.5",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.0326,
+        "median": -0.304
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3368,
+        "median": 0.3294
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0062,
+      "pointing_game": 0.0813
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.4",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.0209,
+        "median": -0.112
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2603,
+        "median": 0.2565
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0092,
+      "pointing_game": 0.061
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.3",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.2447,
+        "median": -0.4031
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2171,
+        "median": 0.1838
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.011,
+      "pointing_game": 0.0386
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.2",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.1813,
+        "median": -0.3051
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.261,
+        "median": 0.2375
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0112,
+      "pointing_game": 0.0366
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.1",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.0265,
+        "median": -0.078
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2489,
+        "median": 0.2359
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0116,
+      "pointing_game": 0.0183
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "kind": "independent",
+      "stage": "features.0",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.0463,
+        "median": -0.0906
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2173,
+        "median": 0.1767
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0119,
+      "pointing_game": 0.0427
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "trained",
+      "stage": "none",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0325,
+      "pointing_game": 0.2053
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "cascading",
+      "stage": "up to fc",
+      "n_images": 492,
+      "spearman": {
+        "n": 478,
+        "mean": 0.0951,
+        "median": 0.0808
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.26,
+        "median": 0.2241
+      },
+      "undefined_spearman": 14,
+      "energy_in_mask_mean": 0.025,
+      "pointing_game": 0.0671
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "cascading",
+      "stage": "up to layer4",
+      "n_images": 492,
+      "spearman": {
+        "n": 447,
+        "mean": -0.0898,
+        "median": -0.1035
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2969,
+        "median": 0.3079
+      },
+      "undefined_spearman": 45,
+      "energy_in_mask_mean": 0.0127,
+      "pointing_game": 0.0183
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "cascading",
+      "stage": "up to layer3",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.0747,
+        "median": -0.0724
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.275,
+        "median": 0.2654
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0155,
+      "pointing_game": 0.0264
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "cascading",
+      "stage": "up to layer2",
+      "n_images": 492,
+      "spearman": {
+        "n": 316,
+        "mean": -0.0188,
+        "median": -0.0023
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1793,
+        "median": 0.1174
+      },
+      "undefined_spearman": 176,
+      "energy_in_mask_mean": 0.0083,
+      "pointing_game": 0.0305
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "cascading",
+      "stage": "up to layer1",
+      "n_images": 492,
+      "spearman": {
+        "n": 262,
+        "mean": -0.3145,
+        "median": -0.3575
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1774,
+        "median": 0.1309
+      },
+      "undefined_spearman": 230,
+      "energy_in_mask_mean": 0.0037,
+      "pointing_game": 0.0102
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "cascading",
+      "stage": "up to stem",
+      "n_images": 492,
+      "spearman": {
+        "n": 274,
+        "mean": -0.3931,
+        "median": -0.4278
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1579,
+        "median": 0.1046
+      },
+      "undefined_spearman": 218,
+      "energy_in_mask_mean": 0.0045,
+      "pointing_game": 0.0061
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "independent",
+      "stage": "fc",
+      "n_images": 492,
+      "spearman": {
+        "n": 478,
+        "mean": 0.0951,
+        "median": 0.0808
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.26,
+        "median": 0.2241
+      },
+      "undefined_spearman": 14,
+      "energy_in_mask_mean": 0.025,
+      "pointing_game": 0.0671
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "independent",
+      "stage": "layer4",
+      "n_images": 492,
+      "spearman": {
+        "n": 322,
+        "mean": 0.158,
+        "median": 0.213
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2158,
+        "median": 0.2417
+      },
+      "undefined_spearman": 170,
+      "energy_in_mask_mean": 0.015,
+      "pointing_game": 0.0325
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "independent",
+      "stage": "layer3",
+      "n_images": 492,
+      "spearman": {
+        "n": 437,
+        "mean": 0.1242,
+        "median": 0.1183
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2296,
+        "median": 0.1998
+      },
+      "undefined_spearman": 55,
+      "energy_in_mask_mean": 0.0071,
+      "pointing_game": 0.0102
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "independent",
+      "stage": "layer2",
+      "n_images": 492,
+      "spearman": {
+        "n": 262,
+        "mean": 0.0396,
+        "median": 0.1255
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1328,
+        "median": 0.1334
+      },
+      "undefined_spearman": 230,
+      "energy_in_mask_mean": 0.0087,
+      "pointing_game": 0.0224
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "independent",
+      "stage": "layer1",
+      "n_images": 492,
+      "spearman": {
+        "n": 476,
+        "mean": -0.1399,
+        "median": -0.2451
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3636,
+        "median": 0.3745
+      },
+      "undefined_spearman": 16,
+      "energy_in_mask_mean": 0.0139,
+      "pointing_game": 0.0224
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "kind": "independent",
+      "stage": "stem",
+      "n_images": 492,
+      "spearman": {
+        "n": 389,
+        "mean": -0.0758,
+        "median": -0.1461
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.168,
+        "median": 0.151
+      },
+      "undefined_spearman": 103,
+      "energy_in_mask_mean": 0.0185,
+      "pointing_game": 0.061
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "trained",
+      "stage": "none",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0472,
+      "pointing_game": 0.3272
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "cascading",
+      "stage": "up to fc",
+      "n_images": 492,
+      "spearman": {
+        "n": 478,
+        "mean": -0.0189,
+        "median": -0.0388
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2271,
+        "median": 0.2228
+      },
+      "undefined_spearman": 14,
+      "energy_in_mask_mean": 0.0154,
+      "pointing_game": 0.0427
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "cascading",
+      "stage": "up to layer4",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": -0.1943,
+        "median": -0.2139
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2581,
+        "median": 0.2701
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0094,
+      "pointing_game": 0.0142
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "cascading",
+      "stage": "up to layer3",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.0627,
+        "median": 0.0713
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2875,
+        "median": 0.2657
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0187,
+      "pointing_game": 0.0528
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "cascading",
+      "stage": "up to layer2",
+      "n_images": 492,
+      "spearman": {
+        "n": 379,
+        "mean": 0.0154,
+        "median": -0.0261
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1727,
+        "median": 0.0696
+      },
+      "undefined_spearman": 113,
+      "energy_in_mask_mean": 0.0078,
+      "pointing_game": 0.0163
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "cascading",
+      "stage": "up to layer1",
+      "n_images": 492,
+      "spearman": {
+        "n": 332,
+        "mean": -0.1336,
+        "median": -0.1319
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1625,
+        "median": 0.0806
+      },
+      "undefined_spearman": 160,
+      "energy_in_mask_mean": 0.0065,
+      "pointing_game": 0.0142
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "cascading",
+      "stage": "up to stem",
+      "n_images": 492,
+      "spearman": {
+        "n": 273,
+        "mean": -0.3184,
+        "median": -0.3499
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1284,
+        "median": 0.0653
+      },
+      "undefined_spearman": 219,
+      "energy_in_mask_mean": 0.0026,
+      "pointing_game": 0.0
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "independent",
+      "stage": "fc",
+      "n_images": 492,
+      "spearman": {
+        "n": 478,
+        "mean": -0.0189,
+        "median": -0.0388
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2271,
+        "median": 0.2228
+      },
+      "undefined_spearman": 14,
+      "energy_in_mask_mean": 0.0154,
+      "pointing_game": 0.0427
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "independent",
+      "stage": "layer4",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.1222,
+        "median": 0.1176
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3999,
+        "median": 0.3561
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0146,
+      "pointing_game": 0.0488
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "independent",
+      "stage": "layer3",
+      "n_images": 492,
+      "spearman": {
+        "n": 378,
+        "mean": 0.2553,
+        "median": 0.4392
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3809,
+        "median": 0.2857
+      },
+      "undefined_spearman": 114,
+      "energy_in_mask_mean": 0.0179,
+      "pointing_game": 0.0549
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "independent",
+      "stage": "layer2",
+      "n_images": 492,
+      "spearman": {
+        "n": 489,
+        "mean": -0.1328,
+        "median": -0.3035
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2583,
+        "median": 0.14
+      },
+      "undefined_spearman": 3,
+      "energy_in_mask_mean": 0.0061,
+      "pointing_game": 0.0305
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "independent",
+      "stage": "layer1",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 0.0706,
+        "median": 0.0454
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3682,
+        "median": 0.3334
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0142,
+      "pointing_game": 0.0224
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "kind": "independent",
+      "stage": "stem",
+      "n_images": 492,
+      "spearman": {
+        "n": 396,
+        "mean": 0.0823,
+        "median": 0.0901
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.3232,
+        "median": 0.332
+      },
+      "undefined_spearman": 96,
+      "energy_in_mask_mean": 0.0158,
+      "pointing_game": 0.0264
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "trained",
+      "stage": "none",
+      "n_images": 492,
+      "spearman": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "undefined_spearman": 0,
+      "energy_in_mask_mean": 0.0191,
+      "pointing_game": 0.0752
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "cascading",
+      "stage": "up to classifier",
+      "n_images": 492,
+      "spearman": {
+        "n": 487,
+        "mean": 0.4027,
+        "median": 0.6716
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.4516,
+        "median": 0.6246
+      },
+      "undefined_spearman": 5,
+      "energy_in_mask_mean": 0.0295,
+      "pointing_game": 0.1138
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "cascading",
+      "stage": "up to features.4",
+      "n_images": 492,
+      "spearman": {
+        "n": 478,
+        "mean": -0.0218,
+        "median": -0.0742
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2566,
+        "median": 0.2606
+      },
+      "undefined_spearman": 14,
+      "energy_in_mask_mean": 0.0152,
+      "pointing_game": 0.0467
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "cascading",
+      "stage": "up to features.3",
+      "n_images": 492,
+      "spearman": {
+        "n": 212,
+        "mean": -0.0989,
+        "median": -0.0902
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2064,
+        "median": 0.1626
+      },
+      "undefined_spearman": 280,
+      "energy_in_mask_mean": 0.0065,
+      "pointing_game": 0.0041
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "cascading",
+      "stage": "up to features.2",
+      "n_images": 492,
+      "spearman": {
+        "n": 286,
+        "mean": -0.246,
+        "median": -0.2712
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2247,
+        "median": 0.1671
+      },
+      "undefined_spearman": 206,
+      "energy_in_mask_mean": 0.0093,
+      "pointing_game": 0.0061
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "cascading",
+      "stage": "up to features.1",
+      "n_images": 492,
+      "spearman": {
+        "n": 154,
+        "mean": -0.1588,
+        "median": -0.162
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2378,
+        "median": 0.163
+      },
+      "undefined_spearman": 338,
+      "energy_in_mask_mean": 0.0073,
+      "pointing_game": 0.0061
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "cascading",
+      "stage": "up to features.0",
+      "n_images": 492,
+      "spearman": {
+        "n": 155,
+        "mean": 0.0926,
+        "median": 0.1124
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.2697,
+        "median": 0.163
+      },
+      "undefined_spearman": 337,
+      "energy_in_mask_mean": 0.0063,
+      "pointing_game": 0.0
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "independent",
+      "stage": "classifier",
+      "n_images": 492,
+      "spearman": {
+        "n": 487,
+        "mean": 0.4027,
+        "median": 0.6716
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.4516,
+        "median": 0.6246
+      },
+      "undefined_spearman": 5,
+      "energy_in_mask_mean": 0.0295,
+      "pointing_game": 0.1138
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "independent",
+      "stage": "features.4",
+      "n_images": 492,
+      "spearman": {
+        "n": 365,
+        "mean": -0.1615,
+        "median": -0.1658
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.318,
+        "median": 0.3
+      },
+      "undefined_spearman": 127,
+      "energy_in_mask_mean": 0.0126,
+      "pointing_game": 0.0081
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "independent",
+      "stage": "features.3",
+      "n_images": 492,
+      "spearman": {
+        "n": 127,
+        "mean": 0.1601,
+        "median": 0.1569
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1593,
+        "median": 0.0802
+      },
+      "undefined_spearman": 365,
+      "energy_in_mask_mean": 0.0022,
+      "pointing_game": 0.0
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "independent",
+      "stage": "features.2",
+      "n_images": 492,
+      "spearman": {
+        "n": 365,
+        "mean": 0.2982,
+        "median": 0.3981
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.4999,
+        "median": 0.5544
+      },
+      "undefined_spearman": 127,
+      "energy_in_mask_mean": 0.0166,
+      "pointing_game": 0.0
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "independent",
+      "stage": "features.1",
+      "n_images": 492,
+      "spearman": {
+        "n": 280,
+        "mean": -0.1811,
+        "median": -0.1957
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.221,
+        "median": 0.126
+      },
+      "undefined_spearman": 212,
+      "energy_in_mask_mean": 0.0079,
+      "pointing_game": 0.0061
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "kind": "independent",
+      "stage": "features.0",
+      "n_images": 492,
+      "spearman": {
+        "n": 128,
+        "mean": -0.4312,
+        "median": -0.4697
+      },
+      "ssim": {
+        "n": 492,
+        "mean": 0.1492,
+        "median": 0.0802
+      },
+      "undefined_spearman": 364,
+      "energy_in_mask_mean": 0.002,
+      "pointing_game": 0.0
+    }
+  ],
+  "figures": [
+    "cascading_randomisation.png"
+  ],
+  "data_randomisation": {
+    "random_label_model": {
+      "device": "mps",
+      "reached": true,
+      "target_train_acc": 0.95,
+      "train_n": 1958,
+      "val_n": 492,
+      "epochs": 10,
+      "final": {
+        "epoch": 9,
+        "train_acc_random_labels": 0.9770173646578141,
+        "val_acc_true_labels": 0.34552845528455284,
+        "seconds": 36.2
+      }
+    },
+    "n_images": 492,
+    "spearman_real_vs_random_own_class": {
+      "n": 492,
+      "mean": 0.3851,
+      "median": 0.429
+    },
+    "ssim_real_vs_random_own_class": {
+      "n": 492,
+      "mean": 0.458,
+      "median": 0.4531
+    },
+    "spearman_real_vs_random_same_class": {
+      "n": 481,
+      "mean": 0.114,
+      "median": 0.1152
+    },
+    "ssim_real_vs_random_same_class": {
+      "n": 492,
+      "mean": 0.3277,
+      "median": 0.3156
+    },
+    "mask_agreement": {
+      "real": {
+        "energy_in_mask_mean": 0.0472,
+        "enrichment_median": 2.56,
+        "pointing_game": 0.3272,
+        "iou_at_0.5_mean": 0.0783
+      },
+      "random_labels": {
+        "energy_in_mask_mean": 0.0315,
+        "enrichment_median": 1.9,
+        "pointing_game": 0.0833,
+        "iou_at_0.5_mean": 0.0384
+      },
+      "centre_prior": {
+        "energy_in_mask_mean": 0.0391,
+        "enrichment_median": 2.3,
+        "pointing_game": 0.2907,
+        "iou_at_0.5_mean": 0.062
+      }
+    }
+  }
+}

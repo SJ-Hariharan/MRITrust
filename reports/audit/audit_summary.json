@@ -1,0 +1,195 @@
+{
+  "n_images": 10264,
+  "criteria": {
+    "primary": "pHash(64-bit DCT) Hamming <= 8 AND NCC(64x64) >= 0.95, best of 8 dihedral transforms",
+    "ncc_only": "NCC >= 0.95 (dihedral)",
+    "phash_only": "pHash Hamming <= 8 (dihedral)",
+    "strict_identity": "primary, identity transform only",
+    "exact": "identical decoded grayscale pixels (MD5)"
+  },
+  "linkage": {
+    "criterion": "best NCC >= 0.95 over 8 transforms to any Figshare slice",
+    "kaggle_images_linked": 4839,
+    "kaggle_images_unlinked": 2361,
+    "linked_by_split_class": {
+      "glioma": {
+        "test": 324,
+        "train": 1400
+      },
+      "meningioma": {
+        "test": 190,
+        "train": 1181
+      },
+      "pituitary": {
+        "test": 400,
+        "train": 1344
+      }
+    },
+    "unlinked_by_split_class": {
+      "glioma": {
+        "test": 76,
+        "train": 0
+      },
+      "meningioma": {
+        "test": 210,
+        "train": 219
+      },
+      "notumor": {
+        "test": 400,
+        "train": 1400
+      },
+      "pituitary": {
+        "test": 0,
+        "train": 56
+      }
+    },
+    "distinct_figshare_slices_matched": 3038,
+    "distinct_patients_matched": 233,
+    "linked_with_pHash_agreement(<=8)": 4839,
+    "label_mismatch_kaggle_vs_figshare": 13,
+    "label_mismatch_pairs": [
+      {
+        "label": "pituitary",
+        "linked_label": "meningioma",
+        "n": 13
+      }
+    ],
+    "ambiguous_links(>1 figshare candidate)": 609
+  },
+  "duplicates": {
+    "exact": {
+      "kaggle_groups": 6878,
+      "kaggle_groups_size_gt1": 277,
+      "kaggle_images_in_multi_groups": 599,
+      "pooled_groups_size_gt1": 277,
+      "kaggle_official_split_leakage": {
+        "test_images": 1600,
+        "test_images_sharing_group_with_train": 114,
+        "fraction": 0.0712,
+        "per_class": {
+          "glioma": "5/400",
+          "meningioma": "100/400",
+          "notumor": "9/400",
+          "pituitary": "0/400"
+        }
+      },
+      "kaggle_groups_with_conflicting_labels": 0
+    },
+    "primary": {
+      "kaggle_groups": 3522,
+      "kaggle_groups_size_gt1": 1940,
+      "kaggle_images_in_multi_groups": 5618,
+      "pooled_groups_size_gt1": 3086,
+      "kaggle_official_split_leakage": {
+        "test_images": 1600,
+        "test_images_sharing_group_with_train": 1138,
+        "fraction": 0.7113,
+        "per_class": {
+          "glioma": "132/400",
+          "meningioma": "285/400",
+          "notumor": "400/400",
+          "pituitary": "321/400"
+        }
+      },
+      "kaggle_groups_with_conflicting_labels": 8
+    },
+    "ncc_only": {
+      "kaggle_groups": 3488,
+      "kaggle_groups_size_gt1": 1922,
+      "kaggle_images_in_multi_groups": 5634,
+      "pooled_groups_size_gt1": 3052,
+      "kaggle_official_split_leakage": {
+        "test_images": 1600,
+        "test_images_sharing_group_with_train": 1145,
+        "fraction": 0.7156,
+        "per_class": {
+          "glioma": "132/400",
+          "meningioma": "285/400",
+          "notumor": "400/400",
+          "pituitary": "328/400"
+        }
+      },
+      "kaggle_groups_with_conflicting_labels": 10
+    },
+    "phash_only": {
+      "kaggle_groups": 676,
+      "kaggle_groups_size_gt1": 387,
+      "kaggle_images_in_multi_groups": 6911,
+      "pooled_groups_size_gt1": 481,
+      "kaggle_official_split_leakage": {
+        "test_images": 1600,
+        "test_images_sharing_group_with_train": 1495,
+        "fraction": 0.9344,
+        "per_class": {
+          "glioma": "324/400",
+          "meningioma": "381/400",
+          "notumor": "400/400",
+          "pituitary": "390/400"
+        }
+      },
+      "kaggle_groups_with_conflicting_labels": 8
+    },
+    "strict_identity": {
+      "kaggle_groups": 5395,
+      "kaggle_groups_size_gt1": 660,
+      "kaggle_images_in_multi_groups": 2465,
+      "pooled_groups_size_gt1": 2246,
+      "kaggle_official_split_leakage": {
+        "test_images": 1600,
+        "test_images_sharing_group_with_train": 575,
+        "fraction": 0.3594,
+        "per_class": {
+          "glioma": "30/400",
+          "meningioma": "115/400",
+          "notumor": "373/400",
+          "pituitary": "57/400"
+        }
+      },
+      "kaggle_groups_with_conflicting_labels": 2
+    }
+  },
+  "kaggle_official_split_patient_overlap": {
+    "figshare_derived_test_images": 914,
+    "of_which_share_patient_with_train": 912,
+    "patients_in_train": 232,
+    "patients_in_test": 210,
+    "patients_in_both": 209
+  },
+  "kaggle_official_split_leakage_dup_or_patient": {
+    "test_images": 1600,
+    "test_images_sharing_group_with_train": 1420,
+    "fraction": 0.8875,
+    "per_class": {
+      "glioma": "326/400",
+      "meningioma": "296/400",
+      "notumor": "400/400",
+      "pituitary": "398/400"
+    }
+  },
+  "figshare_internal": {
+    "exact_duplicate_images": 0,
+    "near_duplicate_groups(primary)": 116,
+    "images_in_those_groups": 341,
+    "groups_spanning_patients": 0
+  },
+  "kaggle_metadata_by_class": {
+    "is512": {
+      "glioma": 0.958,
+      "meningioma": 0.861,
+      "notumor": 0.011,
+      "pituitary": 0.956
+    },
+    "square": {
+      "glioma": 0.964,
+      "meningioma": 0.882,
+      "notumor": 0.322,
+      "pituitary": 0.981
+    },
+    "rgb_file": {
+      "glioma": 0.223,
+      "meningioma": 0.606,
+      "notumor": 0.984,
+      "pituitary": 0.483
+    }
+  }
+}

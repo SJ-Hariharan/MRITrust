@@ -1,0 +1,45 @@
+{
+ "note": "POST HOC, not pre-specified: accuracy on the BD-X residual split by whether the image has thumbnail NCC >= 0.90 with any Figshare slice (best of 8 transforms).",
+ "by_model": {
+  "F-P__efficientnet_b0_ft__s0": {
+   "False": {
+    "n": 434,
+    "accuracy": 0.94
+   },
+   "True": {
+    "n": 198,
+    "accuracy": 0.965
+   }
+  },
+  "F-P__resnet18_frozen__s0": {
+   "False": {
+    "n": 434,
+    "accuracy": 0.823
+   },
+   "True": {
+    "n": 198,
+    "accuracy": 0.843
+   }
+  },
+  "F-P__resnet18_ft__s0": {
+   "False": {
+    "n": 434,
+    "accuracy": 0.915
+   },
+   "True": {
+    "n": 198,
+    "accuracy": 0.99
+   }
+  },
+  "F-P__smallcnn__s0": {
+   "False": {
+    "n": 434,
+    "accuracy": 0.696
+   },
+   "True": {
+    "n": 198,
+    "accuracy": 0.631
+   }
+  }
+ }
+}

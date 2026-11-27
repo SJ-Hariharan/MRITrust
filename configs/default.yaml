@@ -1,0 +1,43 @@
+# MRITrust default configuration.
+# All paths are relative to the repository root unless absolute.
+# Override with environment variable MRITRUST_DATA_DIR to move the (large) data directory.
+
+paths:
+  data_dir: data            # raw/, interim/, cache/ live here (git-ignored)
+  manifests_dir: data/manifests   # small CSV/JSON manifests (committed)
+  runs_dir: runs            # checkpoints + per-run metrics (git-ignored except summaries)
+  reports_dir: reports      # generated tables/figures (committed)
+
+sources:
+  figshare:
+    article_id: 1512427
+    api: https://api.figshare.com/v2/articles/1512427
+  kaggle:
+    handle: masoudnickparvar/brain-tumor-mri-dataset
+    version: 2
+
+audit:
+  thumb_size: 64            # NCC thumbnails (64x64 grayscale)
+  phash_hamming_max: 8      # near-duplicate candidate threshold on 64-bit pHash
+  ncc_min: 0.95             # near-duplicate confirmation threshold
+  dihedral: true            # test all 8 rotations/flips
+
+split:
+  test_frac: 0.20
+  val_frac: 0.15            # of the full set (taken from the non-test part)
+  split_seed: 0
+
+image:
+  cache_size: 256           # cached grayscale resolution
+  input_size: 224           # network input resolution
+
+train:
+  epochs: 20
+  batch_size: 32
+  lr: 3.0e-4
+  head_lr: 1.0e-3
+  weight_decay: 1.0e-4
+  patience: 5               # early stopping on validation macro-F1
+  num_workers: 0
+  class_weighting: inverse_frequency
+  label_smoothing: 0.0

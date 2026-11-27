@@ -1,0 +1,107 @@
+{
+  "criterion": "primary: pHash Hamming <= 8 and NCC64 >= 0.95 (best of 8 dihedral transforms), plus exact pixel MD5",
+  "n_images": 5941,
+  "by_class": {
+    "glioma": 2191,
+    "pituitary": 1485,
+    "meningioma": 1478,
+    "notumor": 787
+  },
+  "by_release_split": {
+    "test": {
+      "glioma": 328,
+      "meningioma": 221,
+      "notumor": 118,
+      "pituitary": 222
+    },
+    "train": {
+      "glioma": 1534,
+      "meningioma": 1035,
+      "notumor": 551,
+      "pituitary": 1040
+    },
+    "val": {
+      "glioma": 329,
+      "meningioma": 222,
+      "notumor": 118,
+      "pituitary": 223
+    }
+  },
+  "images_near_duplicating_figshare": 4216,
+  "images_near_duplicating_kaggle": 5189,
+  "images_exact_copy_of_figshare_or_kaggle": 3322,
+  "kaggle_match_edges_by_kaggle_provenance": {
+    "figshare_derived": 7946,
+    "non_figshare": 8436
+  },
+  "excluded_not_independent": 5208,
+  "excluded_by_class": {
+    "glioma": 1868,
+    "meningioma": 1330,
+    "pituitary": 1324,
+    "notumor": 686
+  },
+  "within_bdneuro_exact_duplicate_images": 0,
+  "within_bdneuro_primary_edges": 3458,
+  "within_bdneuro_dup_groups_size_gt1": 1430,
+  "images_in_dup_groups_size_gt1": 3738,
+  "dup_groups_spanning_release_partitions": 796,
+  "dup_groups_with_conflicting_labels": 6,
+  "acquisition_metadata_by_class": {
+    "glioma": {
+      "width_median": 512.0,
+      "height_median": 512.0,
+      "frac_rgb_file": 0.5833,
+      "chroma_mean": 0.0,
+      "intensity_mean": 35.8293,
+      "frac_black_mean": 0.4836
+    },
+    "meningioma": {
+      "width_median": 512.0,
+      "height_median": 512.0,
+      "frac_rgb_file": 0.6739,
+      "chroma_mean": 0.0,
+      "intensity_mean": 44.6043,
+      "frac_black_mean": 0.4439
+    },
+    "notumor": {
+      "width_median": 224.0,
+      "height_median": 225.0,
+      "frac_rgb_file": 0.9949,
+      "chroma_mean": 0.0234,
+      "intensity_mean": 59.7257,
+      "frac_black_mean": 0.3255
+    },
+    "pituitary": {
+      "width_median": 512.0,
+      "height_median": 512.0,
+      "frac_rgb_file": 0.73,
+      "chroma_mean": 0.0,
+      "intensity_mean": 48.8827,
+      "frac_black_mean": 0.3088
+    }
+  },
+  "label_agreement_with_matched_reference": {
+    "n_matched": 5208,
+    "agree": 5204,
+    "disagreements_by_bd_label_vs_ref_label": [
+      {
+        "label": "pituitary",
+        "matched_ref_label": "meningioma",
+        "n": 4
+      }
+    ]
+  },
+  "residual_images_max_ncc_to_any_figshare_slice": {
+    "n": 733,
+    "quantiles": {
+      "0.05": 0.5165,
+      "0.25": 0.6631,
+      "0.5": 0.7352,
+      "0.75": 0.9088,
+      "0.95": 0.9467
+    },
+    "n_ge_0.90": 200,
+    "n_ge_0.85": 235
+  }
+}

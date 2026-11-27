@@ -1,0 +1,43 @@
+name: tests
+
+# Unit, integrity and API-safety tests. No dataset or checkpoint is downloaded:
+# tests that need the real data or trained model skip themselves; the API tests
+# use a randomly initialised checkpoint created inside the test.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.12"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install pinned dependencies (CPU-only PyTorch)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+          python -m pip install -e . --no-deps
+      - name: Integrity checks (split checksums, patient-disjoint partitions)
+        run: mritrust verify
+      - name: Tests
+        env:
+          MRITRUST_DATA_DIR: ${{ runner.temp }}/no-data
+          MRITRUST_RUNS_DIR: ${{ runner.temp }}/no-runs
+        run: python -m pytest -q -rs
+      - name: Whitespace
+        run: git diff --check $(git hash-object -t tree /dev/null) HEAD -- . ':!*.csv' ':!*.csv.gz' ':!*.json' ':!*.ipynb'

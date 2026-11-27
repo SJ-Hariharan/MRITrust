@@ -1,0 +1,18 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+# large / regenerable data
+data/raw/
+data/interim/
+data/cache/
+# model runs: checkpoints are large; per-run metrics are summarised into reports/
+runs/
+*.pt
+*.pth
+.env
+dist/
+imports/

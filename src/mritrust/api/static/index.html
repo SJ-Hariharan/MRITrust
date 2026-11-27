@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRITrust</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div>
+      <h1>MRITrust</h1>
+      <p class="sub">Leakage-aware brain MRI classification &mdash; educational research prototype</p>
+    </div>
+    <span class="badge" role="note">Not a diagnostic tool</span>
+  </div>
+  <div class="wrap">
+    <div role="tablist" aria-label="Sections" class="tabs">
+      <button role="tab" id="t-analyze" aria-controls="tab-analyze" data-tab="analyze">Analyze</button>
+      <button role="tab" id="t-evaluation" aria-controls="tab-evaluation" data-tab="evaluation">Evaluation</button>
+      <button role="tab" id="t-audit" aria-controls="tab-audit" data-tab="audit">Dataset audit</button>
+      <button role="tab" id="t-model" aria-controls="tab-model" data-tab="model">Model card</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-analyze" role="tabpanel" aria-labelledby="t-analyze" tabindex="0">
+    <div id="health"></div>
+    <div id="uploader" hidden>
+      <h2>Upload an MRI slice</h2>
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept="image/*" class="sr-only">
+        <strong>Drop an image here or choose a file</strong>
+        <span>PNG, JPEG, BMP or TIFF &middot; up to 10 MB</span>
+      </label>
+      <div id="upload-error" role="alert"></div>
+    </div>
+    <div id="gallery-wrap" hidden>
+      <h2>Sample images</h2>
+      <p class="muted small">Slices from test patients of the loaded model's split, which the model never trained on. Labels shown are the dataset labels.</p>
+      <div id="gallery" class="gallery"></div>
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <aside class="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h">Limitations</h2>
+      <ul>
+        <li>The model only knows three tumour types and has no &ldquo;no tumour&rdquo; class, so it will always name a tumour type, even for a healthy scan or a non-MRI image.</li>
+        <li>Probabilities are model scores, not diagnostic certainty.</li>
+        <li>Grad-CAM shows regions that influenced the score; it is not proof of tumour detection or localisation.</li>
+        <li>Trained on one public dataset (two hospitals in China). Performance on other scanners and protocols is lower.</li>
+      </ul>
+      <p id="disclaimer" class="small"></p>
+    </aside>
+  </section>
+
+  <section id="tab-evaluation" role="tabpanel" aria-labelledby="t-evaluation" tabindex="0" hidden></section>
+  <section id="tab-audit" role="tabpanel" aria-labelledby="t-audit" tabindex="0" hidden></section>
+  <section id="tab-model" role="tabpanel" aria-labelledby="t-model" tabindex="0" hidden></section>
+</main>
+<footer class="wrap foot small muted">Educational research prototype. Not a diagnostic device.</footer>
+<script src="app.js?v=3"></script>
+</body>
+</html>
