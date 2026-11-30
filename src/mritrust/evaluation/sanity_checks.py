@@ -42,7 +42,7 @@ from scipy import ndimage, stats
 from torch import nn
 from torch.utils.data import DataLoader
 
-from mritrust.config import manifests_dir, reports_dir, runs_dir
+from mritrust.config import MissingInput, manifests_dir, reports_dir, runs_dir
 from mritrust.evaluation.explainability import GradCAM, mask_agreement
 from mritrust.evaluation.gradcam_eval import centre_prior
 from mritrust.models.architectures import build_model, gradcam_target_layer
@@ -307,6 +307,9 @@ def main(argv=None):
     out = reports_dir() / "sanity"
     out.mkdir(parents=True, exist_ok=True)
     runs = a.runs or sorted(p.parent.name for p in runs_dir().glob("F-P__*__s0/best.pt"))
+    if not runs:
+        raise MissingInput(f"No F-P seed-0 checkpoints under {runs_dir()}. Train them first "
+                           "(`mritrust train --protocol F-P --model <model> --seed 0`) or pass --runs.")
     param = pd.concat([parameter_randomisation(rn, a.max_images, a.device) for rn in runs], ignore_index=True)
     param.drop(columns=["stage_order"]).to_csv(out / "parameter_randomisation_per_image.csv.gz", index=False)
     summary = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "images": "F-P seed-0 validation split (not the test split)",

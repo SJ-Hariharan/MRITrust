@@ -8,13 +8,19 @@ or a generated report file. Missing artefacts are reported as missing.
 ## GET /api/health
 ```json
 {"status": "ok", "model_loaded": true, "device": "cpu",
- "checkpoint": "runs/F-P__resnet18_ft__s0/best.pt", "error": null}
+ "checkpoint": "runs/F-P__resnet18_ft__s0/best.pt", "error": null,
+ "precomputed_reports": {
+   "results": {"available": true, "file": "reports/results/summary.json", "generated_at": "…"},
+   "audit":   {"available": true, "file": "reports/audit/audit_summary.json", "generated_at": null}}}
 ```
 If no checkpoint exists: `model_loaded: false` and `error` holds a human-readable
-explanation including the command to train one. The UI must show it.
+explanation including the command to train one. The UI must show it, and must say that the
+precomputed reports remain browsable. `precomputed_reports` lists the committed report files that
+`/api/results` and `/api/audit` serve as stored; the UI labels those views as precomputed, never
+as live inference.
 
 ## GET /api/model
-Model card for the loaded checkpoint (404 with `{"detail": "..."}` if none):
+Model card for the loaded checkpoint (503 with `{"detail": "..."}` if none is loaded):
 ```json
 {"run": "F-P__resnet18_ft__s0", "model_name": "resnet18_ft", "protocol": "F-P",
  "protocol_description": "Figshare patient-grouped split", "classes": ["glioma","meningioma","pituitary"],
@@ -23,6 +29,7 @@ Model card for the loaded checkpoint (404 with `{"detail": "..."}` if none):
  "test_metrics": {"accuracy": 0.9, "macro_f1": 0.9, "roc_auc_ovr_macro": 0.98, "ece": 0.03,
                   "ci95": {"accuracy": [0.87, 0.93], "macro_f1": [..], "n_clusters": 47}},
  "external_metrics": {"accuracy": .., "macro_f1": .., "n": 394} ,
+ "external_metrics_note": "F-X is a source-shift stress test … not an independent external or clinical test.",
  "dataset": "Figshare brain tumor dataset (Cheng et al.), CC BY 4.0, 3,064 T1-CE slices / 233 patients",
  "limitations": ["…", "…"]}
 ```

@@ -82,11 +82,32 @@ def _read_json(p: Path, what: str):
     return json.loads(p.read_text())
 
 
+FX_NOTE = ("F-X is a source-shift stress test on 394 non-Figshare Kaggle tumour images whose labels are unverified. "
+           "It is not an independent external or clinical test.")
+PRECOMPUTED = {"results": ("results", "summary.json"), "audit": ("audit", "audit_summary.json")}
+
+
+def _precomputed_status() -> dict:
+    """Which committed report files exist. They are read as stored; nothing is recomputed."""
+    out = {}
+    for key, (folder, name) in PRECOMPUTED.items():
+        p = reports_dir() / folder / name
+        gen = None
+        if p.exists() and key == "results":
+            try:
+                gen = json.loads(p.read_text()).get("generated_at")
+            except (OSError, ValueError):
+                gen = None
+        out[key] = {"available": p.exists(), "file": f"reports/{folder}/{name}", "generated_at": gen}
+    return out
+
+
 @app.get("/api/health")
 def health():
     p = _state["predictor"]
     return {"status": "ok", "model_loaded": p is not None, "device": str(p.device) if p else None,
-            "checkpoint": str(p.checkpoint) if p else None, "error": _state["error"]}
+            "checkpoint": str(p.checkpoint) if p else None, "error": _state["error"],
+            "precomputed_reports": _precomputed_status()}
 
 
 @app.get("/api/model")
@@ -103,6 +124,7 @@ def model_card():
         "train_n": m.get("train_n"), "val_n": m.get("val_n"), "test_n": m.get("test_n"),
         "test_metrics": {k: t.get(k) for k in ("accuracy", "macro_f1", "roc_auc_ovr_macro", "ece", "brier", "n", "ci95")} if t else None,
         "external_metrics": {k: x.get(k) for k in ("accuracy", "macro_f1", "roc_auc_ovr_macro", "n", "ci95")} if x else None,
+        "external_metrics_note": FX_NOTE if x else None,
         "dataset": "Figshare brain tumor dataset (Cheng et al. 2015/2016), CC BY 4.0: 3,064 T1-CE slices from 233 patients",
         "limitations": LIMITATIONS,
     }

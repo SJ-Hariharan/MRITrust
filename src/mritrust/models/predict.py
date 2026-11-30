@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from mritrust.config import load_config, runs_dir
+from mritrust.config import MissingInput, load_config, runs_dir
 from mritrust.evaluation.explainability import GradCAM, heatmap_rgba, overlay_rgb
 from mritrust.models.architectures import build_model, gradcam_target_layer
 from mritrust.models.data import eval_transform, to_tensor_3ch
@@ -30,7 +30,7 @@ def default_checkpoint() -> Path:
     return Path(env) if env else runs_dir() / DEFAULT_RUN / "best.pt"
 
 
-class CheckpointMissing(FileNotFoundError):
+class CheckpointMissing(MissingInput):
     pass
 
 
@@ -66,9 +66,11 @@ class Predictor:
         self.checkpoint = Path(checkpoint) if checkpoint else default_checkpoint()
         if not self.checkpoint.exists():
             raise CheckpointMissing(
-                f"No trained checkpoint at {self.checkpoint}. Train one with "
-                f"`python -m mritrust.models.train --protocol F-P --model resnet18_ft --seed 0` "
-                f"(or the Colab notebook in notebooks/), or set MRITRUST_CHECKPOINT to an existing best.pt."
+                f"No trained checkpoint at {self.checkpoint}. Checkpoints are not distributed with this repository. "
+                f"Train one locally (needs the datasets: `mritrust download`, `mritrust prepare`, `mritrust cache`, then "
+                f"`mritrust train --protocol F-P --model resnet18_ft --seed 0`), use the Colab/Kaggle notebook in notebooks/ "
+                f"and `mritrust import-runs`, or set MRITRUST_CHECKPOINT to an existing best.pt. "
+                f"The precomputed reports (Evaluation and Dataset audit) work without a checkpoint."
             )
         ck = torch.load(self.checkpoint, map_location="cpu", weights_only=True)
         self.meta = {k: v for k, v in ck.items() if k != "model"}

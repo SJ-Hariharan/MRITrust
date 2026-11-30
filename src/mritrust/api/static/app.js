@@ -13,6 +13,10 @@ const human = k => String(k).replace(/_/g, " ");
 const imgSrc = s => (typeof s === "string" && s.startsWith("data:image/") ? esc(s) : "");
 const notice = (kind, html) => `<div class="notice ${kind}" role="${kind === "err" ? "alert" : "note"}">${html}</div>`;
 const spinner = msg => `<div class="loading" role="status"><span class="spinner"></span>${esc(msg)}</div>`;
+/* Provenance label: every results view says whether it shows stored reports or a live model output. */
+const prov = (kind, html) => `<p class="prov ${kind}"><span class="prov-k">${kind === "live" ? "Live inference" : "Precomputed"}</span> ${html}</p>`;
+let healthP = null;
+const getHealth = () => (healthP = healthP || fetchJSON("/api/health"));
 const COLORS = ["#0f5e66", "#5b6b8c", "#7a4e7e", "#6f8f3a", "#8a8f98", "#a0522d"];
 
 class ApiError extends Error {
@@ -111,9 +115,17 @@ async function initAnalyze() {
   const health = $("#health");
   health.innerHTML = spinner("Checking model status…");
   try {
-    const h = await fetchJSON("/api/health");
+    const h = await getHealth();
     if (!h.model_loaded) {
-      health.innerHTML = notice("err", `<strong>No model is loaded.</strong><br>${esc(h.error || "The server did not give a reason.")}`);
+      const pr = h.precomputed_reports || {};
+      const avail = ["results", "audit"].filter(k => pr[k] && pr[k].available);
+      health.innerHTML = notice("warn", `<strong>Live inference is off: no trained checkpoint is loaded.</strong> ` +
+          `Model weights are not distributed with this repository, and the app never substitutes a fake model.<br>` +
+          `<span class="small">${esc(h.error || "The server did not give a reason.")}</span>`) +
+        (avail.length ? notice("info", `<strong>You can still explore the precomputed results</strong> &mdash; stored report files from the ` +
+          `committed experiment runs, no weights or images needed: ` +
+          `${pr.results && pr.results.available ? `<a href="#evaluation">Evaluation</a>` : ""}` +
+          `${avail.length === 2 ? " and " : ""}${pr.audit && pr.audit.available ? `<a href="#audit">Dataset audit</a>` : ""}.`) : "");
       return;
     }
     health.innerHTML = "";
@@ -197,8 +209,10 @@ function renderResult(d) {
     const p = probs[c];
     return `<div>${esc(c)}</div><div class="bar" role="img" aria-label="${esc(c)} ${pct(p)}"><i class="${c === d.predicted_class ? "top" : ""}" style="width:${isNum(p) ? Math.max(0, Math.min(1, p)) * 100 : 0}%"></i></div><div class="pv">${pct(p)}</div>`;
   }).join("");
+  const run = d.model && d.model.run, sha = d.model && d.model.checkpoint_sha256;
   $("#result").innerHTML =
     `<h2>Result</h2>` +
+    prov("live", `computed just now from this image by checkpoint ${esc(run || "?")}${sha ? ` (SHA-256 <code title="${esc(sha)}">${esc(String(sha).slice(0, 12))}…</code>)` : ""}. A research model score, not a diagnosis.`) +
     (warns.length ? notice("warn", `<strong>Input warnings</strong><ul>${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`) : "") +
     `<div class="panels">` +
       panel("Model input", imgEl(d.image_png, "Image as the model saw it")) +
@@ -235,9 +249,14 @@ async function loadEvaluation() {
   }
   const missing = ["aggregate", "confusion", "kaggle_leak_breakdown", "shortcuts", "gradcam_mask"].filter(k => !s[k] || (Array.isArray(s[k]) ? !s[k].length : !Object.keys(s[k]).length));
   let h = `<h2 style="margin-top:28px">Evaluation</h2>` +
-    `<p class="muted small">Generated ${esc(s.generated_at || "at an unknown time")}. All numbers below come from the saved run reports.</p>`;
+    prov("pre", `from the committed file <code>reports/results/summary.json</code>, generated ${esc(s.generated_at || "at an unknown time")} by <code>mritrust report</code> from the saved run outputs. Nothing on this tab is computed by the model now, and it does not need a checkpoint.`) +
+    notice("info", `Every test here is <strong>internal</strong>: held-out patients or images from the same public datasets. ` +
+      `F-X is a source-shift stress test with unverified labels, not an independent external test, and nothing here is a clinical evaluation.`);
   if (missing.length) h += notice("info", `Sections not present in this results file: ${missing.map(esc).join(", ")}.`);
-  root.innerHTML = h + `<div id="ev-agg"></div><div id="ev-cm"></div><div id="ev-rest"></div>`;
+  root.innerHTML = h + `<div id="ev-ver"></div><div id="ev-agg"></div><div id="ev-pl"></div><div id="ev-cm"></div><div id="ev-rest"></div><div id="ev-bdx"></div>`;
+  if (s.verification) renderVerification(s.verification);
+  if (Array.isArray(s.patient_level) && s.patient_level.length) renderPatientLevel(s.patient_level);
+  if (s.bdx_descriptive && s.bdx_descriptive.audit) renderBdxAudit(s.bdx_descriptive.audit);
   if (s.aggregate && s.aggregate.length) renderAggregate(s);
   if (s.confusion && Object.keys(s.confusion).length) renderRunDetail(s);
   let rest = "";
@@ -307,6 +326,36 @@ function renderRunDetail(s) {
   draw();
 }
 
+function renderVerification(v) {
+  const rows = Object.entries(v).filter(([, x]) => x && typeof x === "object").map(([k, x]) => ({
+    check: human(k), result: x.ok ? "passed" : "FAILED",
+    detail: x.files != null ? `${x.files} split files` : x.runs != null ? `${x.runs} runs` : Array.isArray(x.checked) ? `${x.checked.length} partition checks` : "",
+  }));
+  $("#ev-ver").innerHTML = `<h2>Integrity checks recorded with these results</h2><p class="muted small">Output of <code>mritrust verify</code> when the report was built. ` +
+    `You can rerun the split checks without any data: <code>mritrust verify</code>.</p>` +
+    table([{ h: "Check", f: r => esc(r.check) }, { h: "Result", f: r => `<strong>${esc(r.result)}</strong>` }, { h: "Detail", f: r => esc(r.detail) }], rows);
+}
+
+function renderPatientLevel(rows) {
+  const ci = (r, k) => (r.ci95 && Array.isArray(r.ci95[k]) ? `${f3(r.ci95[k][0])} – ${f3(r.ci95[k][1])}` : "");
+  $("#ev-pl").innerHTML = `<h2>Patient-level results (F-P test patients)</h2><p class="muted small">One prediction per patient (mean slice probability). ` +
+    `Slices of one patient are correlated, so this is the fairer summary for Figshare. 95% CIs bootstrap over patients; with 46–48 test patients per seed they are wide.</p>` +
+    table([
+      { h: "Run", f: r => esc(r.run) }, { h: "Patients", n: 1, f: r => cell(r.patients) },
+      { h: "Accuracy", n: 1, f: r => f3(r.accuracy) }, { h: "95% CI", n: 1, f: r => ci(r, "accuracy") },
+      { h: "Macro-F1", n: 1, f: r => f3(r.macro_f1) }, { h: "95% CI", n: 1, f: r => ci(r, "macro_f1") },
+    ], rows);
+}
+
+function renderBdxAudit(a) {
+  const n = a.n_images, ex = a.excluded_not_independent;
+  $("#ev-bdx").innerHTML = `<h2>BDNeuro-MRI v9: candidate external dataset, withdrawn</h2>` +
+    notice("warn", `Audited under a protocol committed before evaluation: <strong>${esc(ex)} of ${esc(n)}</strong> images ` +
+      `${isNum(ex) && isNum(n) && n ? `(${pct(ex / n)}) ` : ""}duplicate Kaggle v2 or Figshare images (${esc(a.images_exact_copy_of_figshare_or_kaggle)} pixel-identical). ` +
+      `It is therefore <strong>not</strong> an independent test set, and no external performance is claimed from it. ` +
+      `The descriptive analysis of the remainder is documented in <code>docs/EXTERNAL_BDNEURO.md</code>.`);
+}
+
 function confusionTable(cm) {
   const cls = cm.classes || [], m = cm.matrix || [];
   if (!m.length) return `<p class="muted">No matrix for this run.</p>`;
@@ -371,6 +420,7 @@ async function loadAudit() {
   const missing = ["duplicates", "linkage", "kaggle_official_split_patient_overlap", "kaggle_metadata_by_class"].filter(k => a[k] == null);
   const h = (title, note) => `<h2>${esc(title)}</h2>${note ? `<p class="muted small">${esc(note)}</p>` : ""}`;
   let html = `<h2 style="margin-top:28px">Dataset audit</h2>` +
+    prov("pre", `from the committed file <code>reports/audit/audit_summary.json</code> (written by <code>mritrust audit</code>). It holds counts only: no images, and no model is involved.`) +
     `<p>Audit of the Kaggle Brain Tumor MRI dataset (version 2) pooled with the original Figshare collection. Duplicate counts depend on the detection method, which is why several criteria are shown; read them as a range, not a single true count.</p>` +
     (missing.length ? notice("info", `Not present in the audit file: ${missing.map(esc).join(", ")}.`) : "");
   if (a.duplicates) {
@@ -418,7 +468,14 @@ async function loadModel() {
   root.innerHTML = spinner("Loading model card…");
   let m;
   try { m = await fetchJSON("/api/model"); }
-  catch (e) { root.innerHTML = notice(e.status === 404 || e.status === 503 ? "warn" : "err", `No model card available: ${esc(e.message)}`); return; }
+  catch (e) {
+    if (e.status !== 503) { root.innerHTML = notice("err", `No model card available: ${esc(e.message)}`); return; }
+    root.innerHTML = `<h2 style="margin-top:28px">Model card</h2>` +
+      notice("warn", `<strong>No checkpoint is loaded</strong>, so there is no live model card. The full written model card is <code>docs/MODEL_CARD.md</code>.`) +
+      `<div id="mc-pre"></div>`;
+    precomputedCard();
+    return;
+  }
   const dl = rows => `<dl class="kv">${rows.filter(r => r[1] !== undefined && r[1] !== null && r[1] !== "").map(r => `<dt>${esc(r[0])}</dt><dd>${r[2] ? r[1] : esc(r[1])}</dd>`).join("")}</dl>`;
   const sha = m.checkpoint_sha256 ? `<code class="sha" title="${esc(m.checkpoint_sha256)}" tabindex="0">${esc(m.checkpoint_sha256.slice(0, 16))}…${esc(m.checkpoint_sha256.slice(-8))}</code>` : null;
   const cls = Array.isArray(m.classes) ? m.classes.join(", ") : null;
@@ -438,9 +495,43 @@ async function loadModel() {
       { h: "95% CI", n: 1, f: r => (Array.isArray(r.ci) ? `${f3(r.ci[0])} – ${f3(r.ci[1])}` : "") },
     ], rows) + (isNum(ci.n_clusters) ? `<p class="muted small">Confidence intervals are bootstrapped over ${esc(ci.n_clusters)} patient clusters, not individual images.</p>` : "");
   }
-  if (m.external_metrics) h += `<h2>External evaluation</h2><p class="muted small">Performance on a different dataset the model never saw.</p>` + anyView(m.external_metrics);
+  if (m.external_metrics) h += `<h2>F-X source-shift stress test (not an external test)</h2><p class="muted small">${esc(m.external_metrics_note || "Non-Figshare Kaggle tumour images with unverified labels; not an independent external test.")}</p>` + anyView(m.external_metrics);
   if (Array.isArray(m.limitations) && m.limitations.length) h += `<h2>Limitations</h2><ul>${m.limitations.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
   root.innerHTML = h;
 }
 
+/* Without a checkpoint: the stored test metrics of the app's default run, clearly labelled as precomputed. */
+const DEFAULT_RUN = "F-P__resnet18_ft__s0";
+async function precomputedCard() {
+  const box = $("#mc-pre");
+  let s;
+  try { s = await fetchJSON("/api/results"); } catch (e) { return; }
+  const r = Array.isArray(s.runs) && s.runs.find(x => x.run === DEFAULT_RUN);
+  if (!r) return;
+  const row = (name, x) => (x ? { name, n: x.n, acc: x.accuracy, f1: x.macro_f1, auc: x.roc_auc_ovr_macro, ci: (x.ci95 || {}).accuracy } : null);
+  const rows = [row("F-P test (internal, held-out patients)", r.test), row("F-X source-shift stress test (unverified labels)", r["external_F-X"])].filter(Boolean);
+  box.innerHTML = `<h2>Stored metrics of the app's default run (${esc(DEFAULT_RUN)})</h2>` +
+    prov("pre", `from <code>reports/results/summary.json</code>, generated ${esc(s.generated_at || "at an unknown time")}. Slice-level; the CI bootstraps over patients for F-P and images for F-X.`) +
+    table([{ h: "Cohort", f: x => esc(x.name) }, { h: "n", n: 1, f: x => cell(x.n) }, { h: "Accuracy", n: 1, f: x => f3(x.acc) },
+      { h: "95% CI", n: 1, f: x => (Array.isArray(x.ci) ? `${f3(x.ci[0])} – ${f3(x.ci[1])}` : "") },
+      { h: "Macro-F1", n: 1, f: x => f3(x.f1) }, { h: "AUC (OvR macro)", n: 1, f: x => f3(x.auc) }], rows);
+}
+
+/* A one-line mode strip under the tabs, so it is always clear whether live inference is on. */
+async function initMode() {
+  const el = $("#mode");
+  try {
+    const h = await getHealth();
+    const pr = h.precomputed_reports || {};
+    const pre = ["results", "audit"].some(k => pr[k] && pr[k].available);
+    el.innerHTML = (h.model_loaded
+      ? `<span class="dot on"></span>Live inference on &middot; checkpoint <code>${esc(String(h.checkpoint || "").split("/").slice(-2).join("/"))}</code>`
+      : `<span class="dot off"></span>Live inference off (no checkpoint)`) +
+      ` <span class="sep">|</span> ${pre ? "Precomputed reports available" : "No precomputed reports found"}`;
+  } catch (e) {
+    el.textContent = "Server status unknown.";
+  }
+}
+
+initMode();
 initTabs();
