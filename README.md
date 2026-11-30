@@ -1,5 +1,8 @@
 # MRITrust
 
+[![tests](https://github.com/SJ-Hariharan/MRITrust/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SJ-Hariharan/MRITrust/actions/workflows/ci.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 **Leakage-aware evaluation of brain-MRI tumour-type classifiers, with Grad-CAM diagnostics: an educational research prototype.**
 
 > **Not a medical device. Not a diagnostic, detection or triage tool.** The models classify the tumour
@@ -84,7 +87,8 @@ What the evidence supports:
 | Metrics: slice + patient level, class-wise sens/spec/PPV/NPV/AUC/AP, calibration, cluster-bootstrap CIs | `evaluation/metrics.py`, `evaluation/reports.py` | tested |
 | Grad-CAM vs masks (centre-prior baseline) + randomisation sanity checks | `evaluation/gradcam_eval.py`, `evaluation/sanity_checks.py` | run, tested |
 | Integrity verification (split checksums, runs ↔ committed splits) | `verify.py` | run in CI |
-| Local web app: upload → inference → probabilities + Grad-CAM; evaluation/audit views | `api/` | tested; binds to 127.0.0.1; uploads never stored |
+| Local web app: precomputed evaluation/audit views (no weights needed); upload → live inference → probabilities + Grad-CAM (needs a checkpoint) | `api/` | tested; binds to 127.0.0.1; uploads never stored |
+| Environment report: committed artefacts, package pins, local data/checkpoint, what can run | `doctor.py` (`mritrust doctor`) | tested, run in CI |
 
 ## Quick start (macOS / Linux, Python 3.12)
 
@@ -95,22 +99,34 @@ Tested: Python 3.12 on macOS arm64 (local) and on Ubuntu and macOS in GitHub Act
 git clone https://github.com/SJ-Hariharan/MRITrust.git mritrust && cd mritrust
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && pip install -e . --no-deps
+mritrust doctor           # what this checkout can do; which data, packages or checkpoint are missing
 mritrust verify           # split checksums + patient-disjoint partitions (no data needed)
 python -m pytest          # data/checkpoint-dependent tests skip themselves when those are absent
 ```
+
+To run the tests exactly as CI does (no data, no runs), point the data and runs directories at empty
+locations: `MRITRUST_DATA_DIR=/tmp/no-data MRITRUST_RUNS_DIR=/tmp/no-runs python -m pytest -rs`.
+A guided tour of a fresh clone is in [docs/DEMO.md](docs/DEMO.md).
 
 On Linux without a GPU, install CPU PyTorch first:
 `pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu`.
 
 ### Run the app (local only)
 
-The app needs a trained checkpoint at `runs/F-P__resnet18_ft__s0/best.pt` (≈45 MB, not in git; see
-below to train it, ~15 min on an Apple-silicon GPU, a few minutes on a T4), or `MRITRUST_CHECKPOINT`
-pointing at one. Without it, the app starts and says so; it never falls back to a fake model.
-
 ```bash
 mritrust serve            # http://127.0.0.1:8000 (bound to localhost only)
 ```
+
+The app has two kinds of view, and each is labelled in the UI:
+
+- **Precomputed** (works on a fresh clone): the *Evaluation* and *Dataset audit* tabs read the committed
+  `reports/results/summary.json` and `reports/audit/audit_summary.json` as stored. No weights, images or
+  downloads are needed.
+- **Live inference** (needs a checkpoint): the *Analyze* tab runs a trained checkpoint on an uploaded
+  slice. It looks for `runs/F-P__resnet18_ft__s0/best.pt` (≈45 MB, not in git; see below to train it,
+  ~15 min on an Apple-silicon GPU, a few minutes on a T4), or `MRITRUST_CHECKPOINT` pointing at one.
+  Without it, the app says that live inference is off and points to the precomputed views. It never
+  falls back to a fake model.
 
 Uploads are decoded in memory and discarded; nothing is written to disk or logged. Do not expose the
 app on a network: a hosted service would need separate privacy, security, clinical and regulatory review.
@@ -177,6 +193,15 @@ tests/                      pytest suite (data, audit, splits, metrics, models, 
 - [Model card](docs/MODEL_CARD.md) and [dataset card](docs/DATASET_CARD.md)
 - [Research notes](docs/RESEARCH_NOTES.md): sources, with published evidence kept apart from project results
 - [API contract](docs/API_CONTRACT.md)
+- [Demo guide](docs/DEMO.md): a five-minute tour without data or weights
+- [Portfolio readiness](PORTFOLIO_READINESS.md): an evidence-linked self-assessment of the engineering and repository (not of clinical readiness)
+
+## Project
+
+- [Contributing](CONTRIBUTING.md): setup, no-data checks, and the scope rules that protect the results
+- [Security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md) and the [release checklist](docs/RELEASE_CHECKLIST.md) (no release has been made yet)
+- Citation: [CITATION.cff](CITATION.cff) (GitHub shows "Cite this repository")
 
 ## Data, licences and redistribution
 
