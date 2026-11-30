@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in the code, CLI, app or docs does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MRITrust is an educational research prototype, not a medical device. Never attach patient data
+        or images you are not licensed to share. Report security problems privately (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands. Say whether the datasets and a checkpoint were present.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `mritrust doctor`
+      description: Shows Python and package versions and which local artefacts exist. It contains no data.
+      render: text
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`

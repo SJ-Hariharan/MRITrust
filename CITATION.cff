@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the metadata below. MRITrust is an
+  educational research prototype, not a medical device; please also cite the datasets
+  it analyses (see README.md, "Data, licences and redistribution").
+type: software
+title: "MRITrust: leakage-aware evaluation of brain-MRI tumour-type classifiers"
+abstract: >-
+  Reproducible research prototype that measures how duplicate images, patient overlap,
+  provenance and acquisition shortcuts inflate reported accuracy of 3-class brain-MRI
+  tumour-type classifiers on curated 2-D slices. It provides checksum-pinned patient-grouped
+  splits, slice- and patient-level metrics with cluster-bootstrap confidence intervals,
+  shortcut baselines, Grad-CAM diagnostics with randomisation sanity checks, and a
+  local-only web app. It has no "no tumour" class, does not detect tumours, and has not
+  been tested on an independent external cohort or clinically evaluated.
+authors:
+  - given-names: Hariharan
+    alias: SJ-Hariharan
+repository-code: "https://github.com/SJ-Hariharan/MRITrust"
+url: "https://github.com/SJ-Hariharan/MRITrust"
+license: MIT
+version: 0.1.0
+keywords:
+  - medical imaging
+  - brain MRI
+  - data leakage
+  - reproducibility
+  - deep learning evaluation
+  - Grad-CAM

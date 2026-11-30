@@ -15,17 +15,35 @@ Typical order:
   mritrust verify       # integrity: split checksums, runs match committed splits
   mritrust report       # aggregate everything into reports/results/
   mritrust serve        # web app on http://127.0.0.1:8000
+  mritrust doctor [--json]   # what this checkout can do; which data/packages are missing
+
+No data needed for: doctor, verify, serve (precomputed reports; live inference needs a checkpoint).
 """
 from __future__ import annotations
 
 import sys
+from importlib import metadata, util
+
+from mritrust.config import MissingInput
+
+APP_MODULES = ("fastapi", "uvicorn", "multipart")
 
 
 def main() -> None:
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
         return
+    if sys.argv[1] == "--version":
+        print(f"mritrust {metadata.version('mritrust')}")
+        return
     cmd, rest = sys.argv[1], sys.argv[2:]
+    try:
+        _dispatch(cmd, rest)
+    except MissingInput as e:  # absent data/cache/checkpoint: say what to run, no traceback
+        sys.exit(f"mritrust {cmd}: {e}")
+
+
+def _dispatch(cmd: str, rest: list[str]) -> None:
     if cmd == "download":
         from mritrust.data.download import main as f
         f()
@@ -65,7 +83,14 @@ def main() -> None:
     elif cmd == "report":
         from mritrust.evaluation.reports import build as f
         f()
+    elif cmd == "doctor":
+        from mritrust.doctor import main as f
+        f(rest)
     elif cmd == "serve":
+        missing = [m for m in APP_MODULES if util.find_spec(m) is None]
+        if missing:
+            sys.exit(f"mritrust serve: the web app needs {', '.join(missing)}. Install the pinned set with "
+                     "`pip install -r requirements.txt`, or `pip install -e '.[app]'`.")
         import uvicorn
         port = int(rest[0]) if rest else 8000
         uvicorn.run("mritrust.api.main:app", host="127.0.0.1", port=port)

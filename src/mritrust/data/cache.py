@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from mritrust.config import cache_dir, data_dir, load_config, manifests_dir
+from mritrust.config import MissingInput, cache_dir, data_dir, load_config, manifests_dir
 
 
 def load_gray_resized(path, size: int) -> np.ndarray:
@@ -32,6 +32,12 @@ def load_gray_resized(path, size: int) -> np.ndarray:
 def build_cache() -> None:
     size = load_config()["image"]["cache_size"]
     m = pd.read_csv(manifests_dir() / "images.csv", usecols=["uid", "path", "mask_path"])
+    missing = [p for p in m.path if not (data_dir() / p).exists()]
+    if missing:  # check before allocating the memmap, so a failed run leaves no partial cache behind
+        raise MissingInput(
+            f"{len(missing)} of {len(m)} prepared images are missing under {data_dir()} (first: {missing[0]}). "
+            "Run `mritrust download` and `mritrust prepare` first (about 1 GB of data), "
+            "or set MRITRUST_DATA_DIR to an existing data directory.")
     out = cache_dir()
     out.mkdir(parents=True, exist_ok=True)
     arr = np.lib.format.open_memmap(out / f"images_{size}.npy", mode="w+", dtype=np.uint8, shape=(len(m), size, size))
@@ -53,7 +59,12 @@ class ImageCache:
     """Read-only access by uid."""
 
     def __init__(self):
-        idx = json.loads((cache_dir() / "index.json").read_text())
+        index = cache_dir() / "index.json"
+        if not index.exists():
+            raise MissingInput(
+                f"No image cache at {cache_dir()}. Build it with `mritrust download`, `mritrust prepare` and "
+                "`mritrust cache` (or set MRITRUST_DATA_DIR to a directory that has one).")
+        idx = json.loads(index.read_text())
         self.size = idx["size"]
         self.images = np.load(cache_dir() / f"images_{self.size}.npy", mmap_mode="r")
         self.masks = np.load(cache_dir() / f"masks_{self.size}.npy", mmap_mode="r")

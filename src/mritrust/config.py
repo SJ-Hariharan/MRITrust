@@ -16,6 +16,13 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+class MissingInput(FileNotFoundError):
+    """A required local artefact (dataset, cache or checkpoint) is absent.
+
+    The message says which step produces it. ``mritrust`` prints it without a traceback.
+    """
+
+
 @lru_cache(maxsize=4)
 def load_config(path: str | None = None) -> dict[str, Any]:
     cfg_path = Path(path) if path else REPO_ROOT / "configs" / "default.yaml"

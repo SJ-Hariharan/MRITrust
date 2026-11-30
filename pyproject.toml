@@ -9,6 +9,15 @@ description = "Leakage-aware brain MRI classification and evaluation platform (e
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Hariharan" }]
+keywords = ["medical imaging", "brain MRI", "data leakage", "reproducibility", "Grad-CAM"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
 dependencies = [
   "torch>=2.2",
   "torchvision>=0.17",
@@ -26,6 +35,11 @@ dependencies = [
 app = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]
 data = ["kagglehub>=0.3"]
 dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.urls]
+Repository = "https://github.com/SJ-Hariharan/MRITrust"
+Documentation = "https://github.com/SJ-Hariharan/MRITrust/tree/main/docs"
+Changelog = "https://github.com/SJ-Hariharan/MRITrust/blob/main/CHANGELOG.md"
 
 [project.scripts]
 mritrust = "mritrust.cli:main"

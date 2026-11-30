@@ -1,0 +1,28 @@
+name: Methods or results concern
+description: A question or concern about the evaluation protocol, a reported number, or a documented claim.
+labels: [methods]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Concerns about leakage, metrics, confidence intervals or wording are very welcome. Committed
+        results are never edited to improve a number. A confirmed problem is documented and, where needed,
+        addressed with new, clearly separated runs.
+  - type: input
+    id: where
+    attributes:
+      label: Which file and section?
+      placeholder: e.g. reports/results/RESULTS.md, patient-level table
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Concern
+      description: What looks wrong or unsupported, and why. Cite the evidence (code lines, report fields, papers).
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested check or correction (optional)

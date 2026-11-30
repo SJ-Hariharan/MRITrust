@@ -15,6 +15,7 @@ Resume point for future sessions. Keep this file short and current.
 | 7 App | local only (127.0.0.1), uploads in memory, safe checkpoint loading |
 | 8 Docs | README, EXPERIMENTS, METHODOLOGY, LIMITATIONS, LIMITATION_REGISTER, DATASET_DECISION, MODEL_CARD, DATASET_CARD |
 | 9 CI | GitHub Actions: verify + pytest on Ubuntu/macOS, Python 3.12, no data download |
+| 10 Portfolio hygiene (2026-11-30, branch `portfolio-readiness`) | `mritrust doctor`; clear missing-data errors; app labels Precomputed vs Live inference; community/release files; CodeQL + Dependabot; SHA-pinned actions; PORTFOLIO_READINESS.md. No change to models, splits or results |
 
 ## Still open (needs new data, permission or collaborators)
 See docs/LIMITATION_REGISTER.md: external patient-level test cohort; tumour-negative full examinations
@@ -24,8 +25,9 @@ See docs/LIMITATION_REGISTER.md: external patient-level test cohort; tumour-nega
 
 ```bash
 cd mritrust && source .venv/bin/activate
-mritrust verify && mritrust report && python -m pytest
+mritrust doctor && mritrust verify && python -m pytest
 ```
+(`mritrust report` regenerates reports/results/ from runs/; run it only when runs changed.)
 
 To merge runs trained elsewhere: `mritrust import-runs ARCHIVE.zip [--dry-run]` (never overwrites).
 
