@@ -35,6 +35,8 @@ jobs:
           python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements.txt
           python -m pip install -e . --no-deps
+      - name: Lint (ruff, correctness rules)
+        run: ruff check src tests scripts
       - name: Integrity checks (split checksums, patient-disjoint partitions)
         run: mritrust verify
       - name: First-run report (no data, no checkpoint)
@@ -47,5 +49,10 @@ jobs:
           MRITRUST_DATA_DIR: ${{ runner.temp }}/no-data
           MRITRUST_RUNS_DIR: ${{ runner.temp }}/no-runs
         run: python -m pytest -q -rs
+      - name: Frontend unit tests (Node built-in test runner, no npm packages)
+        run: |
+          node --version
+          for f in src/mritrust/api/static/*.js; do node --check "$f"; done
+          node --test tests/frontend/*.test.cjs
       - name: Whitespace
         run: git diff --check $(git hash-object -t tree /dev/null) HEAD -- . ':!*.csv' ':!*.csv.gz' ':!*.json' ':!*.ipynb'

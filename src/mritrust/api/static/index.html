@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MRITrust</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -17,9 +17,12 @@
   </div>
   <div class="wrap">
     <div role="tablist" aria-label="Sections" class="tabs">
+      <button role="tab" id="t-overview" aria-controls="tab-overview" data-tab="overview">Overview</button>
       <button role="tab" id="t-analyze" aria-controls="tab-analyze" data-tab="analyze">Analyze</button>
+      <button role="tab" id="t-dashboard" aria-controls="tab-dashboard" data-tab="dashboard">Dashboard</button>
       <button role="tab" id="t-evaluation" aria-controls="tab-evaluation" data-tab="evaluation">Evaluation</button>
       <button role="tab" id="t-audit" aria-controls="tab-audit" data-tab="audit">Dataset audit</button>
+      <button role="tab" id="t-methodology" aria-controls="tab-methodology" data-tab="methodology">Methodology</button>
       <button role="tab" id="t-model" aria-controls="tab-model" data-tab="model">Model card</button>
     </div>
   </div>
@@ -27,10 +30,12 @@
 </header>
 
 <main class="wrap">
-  <section id="tab-analyze" role="tabpanel" aria-labelledby="t-analyze" tabindex="0">
+  <section id="tab-overview" role="tabpanel" aria-labelledby="t-overview" tabindex="0" hidden></section>
+  <section id="tab-analyze" role="tabpanel" aria-labelledby="t-analyze" tabindex="0" hidden>
     <div id="health"></div>
     <div id="uploader" hidden>
-      <h2>Upload an MRI slice</h2>
+      <h2>Analyse an MRI slice</h2>
+      <p class="muted small">Single 2-D T1-weighted contrast-enhanced slice, as in the training data. The image is processed in memory and discarded; nothing is stored or logged.</p>
       <label class="drop" id="drop" for="file">
         <input type="file" id="file" accept="image/*" class="sr-only">
         <strong>Drop an image here or choose a file</strong>
@@ -56,11 +61,15 @@
     </aside>
   </section>
 
+  <section id="tab-dashboard" role="tabpanel" aria-labelledby="t-dashboard" tabindex="0" hidden></section>
   <section id="tab-evaluation" role="tabpanel" aria-labelledby="t-evaluation" tabindex="0" hidden></section>
   <section id="tab-audit" role="tabpanel" aria-labelledby="t-audit" tabindex="0" hidden></section>
+  <section id="tab-methodology" role="tabpanel" aria-labelledby="t-methodology" tabindex="0" hidden></section>
   <section id="tab-model" role="tabpanel" aria-labelledby="t-model" tabindex="0" hidden></section>
 </main>
-<footer class="wrap foot small muted">Educational research prototype. Not a diagnostic device.</footer>
-<script src="app.js?v=4"></script>
+<footer class="wrap foot small muted">MRITrust &middot; educational research prototype. Not a medical device, not a diagnosis, not clinically validated. Figshare images: Cheng et al., CC BY 4.0.</footer>
+<script src="views.js?v=6"></script>
+<script src="pages.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

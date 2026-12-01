@@ -6,6 +6,45 @@ Versions follow the package version in `pyproject.toml`. No version has been tag
 
 ## [Unreleased]
 
+### 2026-12-01: reliability layer, model selection, dashboard
+
+Trained weights, committed splits and every previously reported number are unchanged. New analyses
+run the existing checkpoints; new numbers are in new report files.
+
+#### Added
+- `mritrust select`: final-model selection on validation metrics only (mean macro-F1 over seeds, tie-break
+  on calibration, size), with parameter counts and CPU latency (`reports/selection/`). It selects
+  EfficientNet-B0; the selection rule was written after the test results were public, which the report states.
+- `mritrust reliability`: temperature scaling fitted on validation, an abstention threshold chosen on
+  validation, OOD scores (MSP, entropy, energy, Mahalanobis) evaluated on tumour-free Kaggle slices,
+  other-source tumour slices and synthetic corruptions, and the model manifest
+  `artifacts/model_manifest.json` (`reports/reliability/`).
+- `mritrust errors` (false negatives/positives per class, patient concentration, confidence of errors,
+  error rate by tumour size and intensity, misclassified examples), `mritrust xai-checks` (class contrast,
+  perturbation stability, border and background focus of Grad-CAM), `mritrust dataset-report`
+  (`reports/dataset_audit.md`: composition, decode check, quality, duplicates, split leakage checks,
+  preprocessing examples) and `mritrust curves` (training histories for the dashboard).
+- App: the served model comes from the manifest and is hash-checked; each result is *class reported*,
+  *withheld (low confidence)* or *outside operating conditions*, with calibrated and raw probabilities,
+  input-quality checks, the OOD score, model version and Grad-CAM for any selected class. New Overview
+  (landing), Dashboard (dataset, model comparison, training curves, test performance, calibration,
+  abstention, OOD, errors, explainability, limitations) and Methodology tabs, all drawn from committed
+  reports. Blank uploads are rejected (422).
+- API: `GET /api/manifest`, `/api/methodology`, `/api/reports/{name}`, `/api/figures/{name}.png`;
+  `POST /api/predict?target_class=`; new response fields (see `docs/API_CONTRACT.md`, now v2).
+- Shared canonical preprocessing function for the training cache and inference, with an equality test.
+- Tests for calibration, abstention, OOD scores, selection, error analysis, preprocessing consistency,
+  manifest/hash handling, the reliability-aware API and device consistency; Node unit tests for the UI
+  renderers (`tests/frontend/`); ruff lint and the Node tests in CI.
+- Docs: `docs/ARCHITECTURE.md`, `docs/research_references.md`, `FINAL_ENGINEERING_REPORT.md`; model card,
+  API contract, demo guide and README updated.
+
+#### Changed
+- The app serves `F-P__efficientnet_b0_ft__s0` instead of `F-P__resnet18_ft__s0`.
+- The gallery endpoint no longer returns the (hashed) patient identifier.
+
+### Earlier unreleased changes
+
 Engineering, usability and repository hygiene only. **Models, configs, committed splits, the test
 protocol and every reported number are unchanged.**
 

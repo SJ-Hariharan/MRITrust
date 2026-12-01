@@ -49,7 +49,11 @@ mritrust serve            # http://127.0.0.1:8000, bound to localhost only
   mask comparison, and why BDNeuro-MRI was withdrawn as an external test.
 - **Dataset audit** (labelled *Precomputed*): duplicate counts under several criteria, patient overlap
   in the official Kaggle split, Kaggle-to-Figshare provenance, and file-property shortcuts by class.
-- **Model card**: without a checkpoint, the stored metrics of the app's default run, labelled as
+- **Overview**, **Dashboard** and **Methodology** (labelled *Precomputed*): the landing page with measured
+  headline numbers, then dataset statistics, model comparison and selection, training curves, test
+  performance, calibration, abstention, out-of-distribution behaviour, error analysis and explainability
+  checks, all drawn from committed report files; and the configuration actually used.
+- **Model card**: without a checkpoint, the stored metrics of the selected run, labelled as
   precomputed. The written card is [MODEL_CARD.md](MODEL_CARD.md).
 - **Analyze** explains that live inference is off and why. The app never substitutes a fake model.
 
@@ -60,6 +64,9 @@ Every test in these views is internal: held-out patients or images from the same
 Live inference needs the datasets (about 1.05 GB) and a trained checkpoint. Checkpoints are not
 distributed. Follow "Reproduce everything" in the [README](../README.md), or train on a free GPU with
 [the notebook](../notebooks/train_colab.ipynb) and `mritrust import-runs`. With a checkpoint at
-`runs/F-P__resnet18_ft__s0/best.pt`, the Analyze tab accepts an upload and shows class probabilities and
-Grad-CAM, labelled **Live inference** with the checkpoint's SHA-256. The model has no "no tumour" class:
+`runs/F-P__efficientnet_b0_ft__s0/best.pt` (the run named in `artifacts/model_manifest.json`), the Analyze
+tab accepts an upload and shows the outcome (class reported, withheld for low confidence, or flagged as
+outside the operating conditions), calibrated and raw scores, input checks, the OOD score and Grad-CAM
+for any class, labelled **Live inference** with the checkpoint's SHA-256. A checkpoint you retrain yourself
+needs `mritrust reliability` before calibration and the OOD check apply to it. The model has no "no tumour" class:
 it names one of three tumour types for any input, including normal scans and non-MRI images.

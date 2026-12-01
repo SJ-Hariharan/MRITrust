@@ -1,86 +1,23 @@
 "use strict";
-/* MRITrust frontend. Everything shown comes from the API; nothing is hardcoded. */
+/* MRITrust frontend. Everything shown comes from the API; nothing is hardcoded.
+   Shared helpers and pure renderers live in views.js (loaded first, unit-tested in tests/frontend/). */
 
-/* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
-const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ESC[c]);
-const isNum = v => typeof v === "number" && isFinite(v);
-const pct = (v, d = 1) => (isNum(v) ? (v * 100).toFixed(d) + "%" : "n/a");
-const f3 = (v, d = 3) => (isNum(v) ? v.toFixed(d) : "n/a");
-const pm = (m, s) => (isNum(m) ? f3(m) + (isNum(s) ? " ± " + f3(s) : "") : "n/a");
-const human = k => String(k).replace(/_/g, " ");
-const imgSrc = s => (typeof s === "string" && s.startsWith("data:image/") ? esc(s) : "");
-const notice = (kind, html) => `<div class="notice ${kind}" role="${kind === "err" ? "alert" : "note"}">${html}</div>`;
-const spinner = msg => `<div class="loading" role="status"><span class="spinner"></span>${esc(msg)}</div>`;
-/* Provenance label: every results view says whether it shows stored reports or a live model output. */
-const prov = (kind, html) => `<p class="prov ${kind}"><span class="prov-k">${kind === "live" ? "Live inference" : "Precomputed"}</span> ${html}</p>`;
 let healthP = null;
 const getHealth = () => (healthP = healthP || fetchJSON("/api/health"));
-const COLORS = ["#0f5e66", "#5b6b8c", "#7a4e7e", "#6f8f3a", "#8a8f98", "#a0522d"];
+let manifestP = null;
+const getManifest = () => (manifestP = manifestP || fetchJSON("/api/manifest").catch(() => null));
 
-class ApiError extends Error {
-  constructor(msg, status) { super(msg); this.status = status; }
-}
-
-async function fetchJSON(url, opts) {
-  let r;
-  try { r = await fetch(url, opts); }
-  catch (e) { throw new ApiError("Cannot reach the server (" + e.message + ").", 0); }
-  let body = null;
-  try { body = await r.json(); } catch (e) { /* non-JSON body */ }
-  if (!r.ok) {
-    const d = body && body.detail;
-    throw new ApiError(typeof d === "string" ? d : d ? JSON.stringify(d) : `Request failed (HTTP ${r.status}).`, r.status);
-  }
-  if (body === null) throw new ApiError("The server returned an unreadable response.", r.status);
-  return body;
-}
-
-/* Generic table. cols: [{h, f(row)->html, n?}] ; rows: array */
-function table(cols, rows, cls = "") {
-  const head = cols.map(c => `<th scope="col"${c.n ? ' class="n"' : ""}>${esc(c.h)}</th>`).join("");
-  const body = rows.map(r => "<tr>" + cols.map(c => `<td${c.n ? ' class="n"' : ""}>${c.f(r)}</td>`).join("") + "</tr>").join("");
-  return `<div class="tablewrap"><table class="${cls}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-
-function cell(v) {
-  if (v === null || v === undefined) return "n/a";
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(3);
-  if (typeof v === "object") return esc(JSON.stringify(v));
-  return esc(v);
-}
-
-/* Table from an array of flat objects; columns are the union of keys. */
-function objTable(rows, firstKey) {
-  const keys = [];
-  rows.forEach(r => Object.keys(r).forEach(k => { if (!keys.includes(k)) keys.push(k); }));
-  return table(keys.map(k => ({ h: human(k), n: rows.some(r => isNum(r[k])), f: r => cell(r[k]) })), rows.map(r => r), "");
-}
-
-/* Best-effort view of an audit value whose exact shape the contract leaves open. */
-function anyView(v, keyLabel = "key") {
-  if (Array.isArray(v)) {
-    return v.length && v.every(x => x && typeof x === "object") ? objTable(v) : `<p>${cell(v)}</p>`;
-  }
-  if (v && typeof v === "object") {
-    const ents = Object.entries(v);
-    if (ents.length && ents.every(([, x]) => x && typeof x === "object" && !Array.isArray(x))) {
-      return objTable(ents.map(([k, x]) => ({ [keyLabel]: k, ...x })));
-    }
-    return `<dl class="kv">${ents.map(([k, x]) => `<dt>${esc(human(k))}</dt><dd>${cell(x)}</dd>`).join("")}</dl>`;
-  }
-  return `<p>${cell(v)}</p>`;
-}
 
 /* ---------- tabs ---------- */
 const TABS = {
-  analyze: initAnalyze, evaluation: loadEvaluation, audit: loadAudit, model: loadModel,
+  overview: loadOverview, analyze: initAnalyze, dashboard: loadDashboard, evaluation: loadEvaluation,
+  audit: loadAudit, methodology: loadMethodology, model: loadModel,
 };
 const loaded = {};
 
 function showTab(name, focus) {
-  if (!TABS[name]) name = "analyze";
+  if (!TABS[name]) name = "overview";
   document.querySelectorAll("[role=tab]").forEach(t => {
     const on = t.dataset.tab === name;
     t.setAttribute("aria-selected", on);
@@ -181,18 +118,26 @@ async function loadGallery() {
   }
 }
 
-async function predict(blob, name) {
+
+let lastUpload = null;
+async function predict(blob, name, targetClass) {
   const token = ++predictToken, out = $("#result");
-  out.innerHTML = spinner("Running the model…");
+  lastUpload = { blob, name };
+  out.innerHTML = spinner(targetClass ? `Computing Grad-CAM for ${targetClass}…` : "Running the model…");
+  out.setAttribute("aria-busy", "true");
   const fd = new FormData();
   fd.append("file", blob, name);
+  const url = "/api/predict" + (targetClass ? "?target_class=" + encodeURIComponent(targetClass) : "");
   try {
-    const d = await fetchJSON("/api/predict", { method: "POST", body: fd });
+    const d = await fetchJSON(url, { method: "POST", body: fd });
     if (token !== predictToken) return;
     renderResult(d);
   } catch (e) {
     if (token !== predictToken) return;
-    out.innerHTML = notice("err", `<strong>Prediction failed.</strong> ${esc(e.message)}`);
+    out.innerHTML = notice("err", `<strong>Analysis failed.</strong> ${esc(e.message)}` +
+      (e.status === 0 ? "" : `<br><span class="small">Nothing was stored. Check the file and try again.</span>`));
+  } finally {
+    if (token === predictToken) out.removeAttribute("aria-busy");
   }
 }
 
@@ -202,34 +147,39 @@ function panel(title, content, caption) {
 const imgEl = (src, alt, extra = "") => (imgSrc(src) ? `<img src="${imgSrc(src)}" alt="${esc(alt)}" ${extra}>` : "Not provided");
 
 function renderResult(d) {
-  const probs = d.probabilities || {};
-  const classes = Array.isArray(d.classes) && d.classes.length ? d.classes : Object.keys(probs);
-  const warns = Array.isArray(d.warnings) ? d.warnings : [];
-  const bars = classes.map(c => {
-    const p = probs[c];
-    return `<div>${esc(c)}</div><div class="bar" role="img" aria-label="${esc(c)} ${pct(p)}"><i class="${c === d.predicted_class ? "top" : ""}" style="width:${isNum(p) ? Math.max(0, Math.min(1, p)) * 100 : 0}%"></i></div><div class="pv">${pct(p)}</div>`;
-  }).join("");
-  const run = d.model && d.model.run, sha = d.model && d.model.checkpoint_sha256;
+  const m = d.model || {}, e = d.explanation || {}, classes = Array.isArray(d.classes) ? d.classes : [];
+  const sha = m.checkpoint_sha256;
+  const camSel = classes.length ? `<label class="camsel">Grad-CAM for class <select id="cam-class">` +
+    classes.map(c => `<option value="${esc(c)}"${c === e.target_class ? " selected" : ""}>${esc(c)}${c === d.predicted_class ? " (highest score)" : ""}</option>`).join("") +
+    `</select></label>` : "";
   $("#result").innerHTML =
     `<h2>Result</h2>` +
-    prov("live", `computed just now from this image by checkpoint ${esc(run || "?")}${sha ? ` (SHA-256 <code title="${esc(sha)}">${esc(String(sha).slice(0, 12))}…</code>)` : ""}. A research model score, not a diagnosis.`) +
-    (warns.length ? notice("warn", `<strong>Input warnings</strong><ul>${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`) : "") +
-    `<div class="panels">` +
-      panel("Model input", imgEl(d.image_png, "Image as the model saw it")) +
-      panel("Grad-CAM heatmap (predicted class)", imgEl(d.heatmap_png || d.gradcam_png, "Grad-CAM heatmap for the predicted class")) +
-      `<div><figure class="panel"><div class="frame">${imgEl(d.image_png, "Model input with heatmap overlay")}${imgSrc(d.heatmap_png) ? `<img id="heat" src="${imgSrc(d.heatmap_png)}" alt="" style="opacity:.6">` : ""}</div><figcaption>Overlay on model input</figcaption></figure>` +
-      (imgSrc(d.heatmap_png) ? `<label class="blend">Heatmap opacity <input type="range" id="blend" min="0" max="100" value="60" aria-label="Heatmap opacity"><output id="blend-v" class="num">60%</output></label>` : "") + `</div>` +
-    `</div>` +
-    `<div class="verdict"><div><span class="k">Highest-scoring class</span><span class="big">${esc(d.predicted_class)}</span></div>` +
-    `<div><span class="k">Model confidence</span><span class="v">${pct(d.confidence)}</span></div>` +
-    `<div><span class="k">Normalized entropy</span><span class="v">${f3(d.entropy_normalized, 2)}</span></div></div>` +
-    `<h3>Class probabilities (model scores)</h3><div class="bars">${bars}</div>` +
-    (d.input ? `<p class="muted small" style="margin-top:12px">Uploaded image: ${esc(d.input.width)}&times;${esc(d.input.height)}, mode ${esc(d.input.mode)}, ${esc(d.input.format)}.</p>` : "");
+    prov("live", `computed just now from this image by ${esc(m.model_name || m.run || "the loaded checkpoint")}${m.model_version ? ` v${esc(m.model_version)}` : ""}` +
+      `${sha ? ` (checkpoint SHA-256 <code title="${esc(sha)}">${esc(String(sha).slice(0, 12))}…</code>)` : ""}. A research model output, not a diagnosis.`) +
+    decisionView(d) +
+    `<div class="result-grid"><div>` +
+      `<h3>Class scores${d.calibration && d.calibration.applied ? " (calibrated)" : " (raw softmax)"}</h3>${probabilityBars(d)}` +
+      `<h3 style="margin-top:22px">Reliability of this output</h3>${reliabilityPanel(d)}` +
+    `</div><div>` +
+      `<div class="panels two">` +
+        panel("Model input (after preprocessing)", imgEl(d.image_png, "Image as the model saw it")) +
+        `<div><figure class="panel"><div class="frame">${imgEl(d.image_png, "Model input with Grad-CAM overlay")}${imgSrc(d.heatmap_png) ? `<img id="heat" src="${imgSrc(d.heatmap_png)}" alt="" style="opacity:.6">` : ""}</div>` +
+        `<figcaption>Grad-CAM for <strong>${esc(e.target_class)}</strong></figcaption></figure>` +
+        (imgSrc(d.heatmap_png) ? `<label class="blend">Heatmap opacity <input type="range" id="blend" min="0" max="100" value="60" aria-label="Heatmap opacity"><output id="blend-v" class="num">60%</output></label>` : "") + `</div>` +
+      `</div>${camSel}` +
+      `<p class="muted small">${esc(e.note || "")}</p>` +
+    `</div></div>` +
+    `<details class="more"><summary>Preprocessing and input details</summary>` +
+      `<p class="small">${(d.preprocessing && d.preprocessing.steps || []).map(esc).join(" &rarr; ")}. No augmentation at inference.</p>` +
+      (d.input ? `<p class="small">Uploaded image: ${esc(d.input.width)}&times;${esc(d.input.height)}, mode ${esc(d.input.mode)}, ${esc(d.input.format)}. Not stored.</p>` : "") +
+      `<p class="small">Architecture ${esc(m.architecture)}, run <code>${esc(m.run)}</code>.</p></details>`;
   const slider = $("#blend");
   if (slider) slider.addEventListener("input", () => {
     $("#heat").style.opacity = slider.value / 100;
     $("#blend-v").textContent = slider.value + "%";
   });
+  const sel = $("#cam-class");
+  if (sel && lastUpload) sel.addEventListener("change", () => predict(lastUpload.blob, lastUpload.name, sel.value));
   $("#disclaimer").textContent = d.disclaimer || "";
   $("#result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -356,42 +306,6 @@ function renderBdxAudit(a) {
       `The descriptive analysis of the remainder is documented in <code>docs/EXTERNAL_BDNEURO.md</code>.`);
 }
 
-function confusionTable(cm) {
-  const cls = cm.classes || [], m = cm.matrix || [];
-  if (!m.length) return `<p class="muted">No matrix for this run.</p>`;
-  const rows = m.map((row, i) => {
-    const tot = row.reduce((a, b) => a + b, 0);
-    return `<tr><th scope="row" class="rowh">${esc(cls[i] ?? i)}</th>` + row.map((v, j) => {
-      const f = tot ? v / tot : 0;
-      return `<td style="background:rgba(15,94,102,${f.toFixed(3)});color:${f > .5 ? "#fff" : "#1f2328"}"><b>${esc(v)}</b><span>${(f * 100).toFixed(1)}%</span></td>`;
-    }).join("") + "</tr>";
-  }).join("");
-  return `<div class="tablewrap" style="max-width:640px"><table class="cm"><thead><tr><th class="rowh">True \\ Predicted</th>${cls.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-function axes(S, P, xl, yl) {
-  const e = S - P, q = [0, .25, .5, .75, 1];
-  return q.map(t => `<line x1="${P + t * e}" x2="${P + t * e}" y1="${P}" y2="${S}" stroke="#ececE6"/><line y1="${S - t * e}" y2="${S - t * e}" x1="${P}" x2="${S}" stroke="#ececE6"/>` +
-    `<text x="${P + t * e}" y="${S + 14}" text-anchor="middle">${t}</text><text x="${P - 5}" y="${S - t * e + 4}" text-anchor="end">${t}</text>`).join("") +
-    `<text x="${(P + S) / 2}" y="${S + 30}" text-anchor="middle">${esc(xl)}</text><text transform="translate(11 ${(P + S) / 2}) rotate(-90)" text-anchor="middle">${esc(yl)}</text>`;
-}
-
-function reliabilitySVG(bins) {
-  const S = 290, P = 36, e = S - 8 - P, S2 = P + e;
-  const X = v => P + v * e, Y = v => S2 - v * e;
-  let g = axes(S2, P, "Confidence", "Accuracy");
-  bins.forEach(b => {
-    if (!isNum(b.lo) || !isNum(b.hi)) return;
-    const a = isNum(b.accuracy) ? b.accuracy : 0;
-    g += `<g><title>Confidence ${f3(b.lo, 2)}–${f3(b.hi, 2)}: n=${esc(b.n)}, accuracy ${f3(b.accuracy)}, mean confidence ${f3(b.confidence)}</title>` +
-      `<rect x="${X(b.lo)}" y="${P}" width="${X(b.hi) - X(b.lo)}" height="${e}" fill="transparent"/>` +
-      `<rect x="${X(b.lo) + .5}" y="${Y(a)}" width="${Math.max(0, X(b.hi) - X(b.lo) - 1)}" height="${a * e}" fill="#0f5e66" fill-opacity=".8"/></g>`;
-  });
-  g += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#1f2328" stroke-dasharray="4 3"/>`;
-  return `<svg class="chart" viewBox="0 0 ${S} ${S + 4}" role="img" aria-label="Reliability diagram: accuracy per confidence bin against the diagonal of perfect calibration">${g}</svg>` +
-    `<p class="muted small">Dashed diagonal is perfect calibration. Hover a bar for bin counts.</p>`;
-}
-
 function rocSVG(roc) {
   const S = 290, P = 36, e = S - 8 - P, S2 = P + e, names = Object.keys(roc);
   let g = axes(S2, P, "False positive rate", "True positive rate") +
@@ -501,21 +415,24 @@ async function loadModel() {
 }
 
 /* Without a checkpoint: the stored test metrics of the app's default run, clearly labelled as precomputed. */
-const DEFAULT_RUN = "F-P__resnet18_ft__s0";
+/* Without a checkpoint: the stored test metrics of the manifest's run, clearly labelled as precomputed. */
 async function precomputedCard() {
   const box = $("#mc-pre");
   let s;
+  const man = await getManifest();
+  const runName = man && man.run;
   try { s = await fetchJSON("/api/results"); } catch (e) { return; }
-  const r = Array.isArray(s.runs) && s.runs.find(x => x.run === DEFAULT_RUN);
+  const r = runName && Array.isArray(s.runs) && s.runs.find(x => x.run === runName);
   if (!r) return;
   const row = (name, x) => (x ? { name, n: x.n, acc: x.accuracy, f1: x.macro_f1, auc: x.roc_auc_ovr_macro, ci: (x.ci95 || {}).accuracy } : null);
   const rows = [row("F-P test (internal, held-out patients)", r.test), row("F-X source-shift stress test (unverified labels)", r["external_F-X"])].filter(Boolean);
-  box.innerHTML = `<h2>Stored metrics of the app's default run (${esc(DEFAULT_RUN)})</h2>` +
+  box.innerHTML = `<h2>Stored metrics of the selected model (${esc(runName)})</h2>` +
     prov("pre", `from <code>reports/results/summary.json</code>, generated ${esc(s.generated_at || "at an unknown time")}. Slice-level; the CI bootstraps over patients for F-P and images for F-X.`) +
     table([{ h: "Cohort", f: x => esc(x.name) }, { h: "n", n: 1, f: x => cell(x.n) }, { h: "Accuracy", n: 1, f: x => f3(x.acc) },
       { h: "95% CI", n: 1, f: x => (Array.isArray(x.ci) ? `${f3(x.ci[0])} – ${f3(x.ci[1])}` : "") },
       { h: "Macro-F1", n: 1, f: x => f3(x.f1) }, { h: "AUC (OvR macro)", n: 1, f: x => f3(x.auc) }], rows);
 }
+
 
 /* A one-line mode strip under the tabs, so it is always clear whether live inference is on. */
 async function initMode() {

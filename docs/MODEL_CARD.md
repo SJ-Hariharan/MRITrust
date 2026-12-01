@@ -26,14 +26,30 @@ tumour. The models have no "no tumour" class, so every input receives one of the
 | `resnet18_ft` | ImageNet-pretrained ResNet-18, fine-tuned |
 | `efficientnet_b0_ft` | ImageNet-pretrained EfficientNet-B0, fine-tuned |
 
-**Model served by the app.** `F-P__resnet18_ft__s0`: `resnet18_ft`, protocol F-P, seed 0. It was fixed in
-the first commit, before any test result existed ([LIMITATIONS.md](LIMITATIONS.md)). The app runs it on CPU.
-Its predictions were tested to agree with the saved MPS predictions to within 0.002 probability.
+**Model served by the app (since 2026-12-01).** `F-P__efficientnet_b0_ft__s0`: `efficientnet_b0_ft`,
+protocol F-P, seed 0, described by the machine-readable manifest
+[`artifacts/model_manifest.json`](../artifacts/model_manifest.json) (checkpoint SHA-256, split SHA-256,
+preprocessing, training configuration, calibration and OOD parameters). It was chosen by `mritrust select`
+on validation data only: highest mean validation macro-F1 over three seeds
+([MODEL_SELECTION.md](../reports/selection/MODEL_SELECTION.md)). **Caveat:** the selection rule was written
+after every candidate's test results had been published, and it picks the architecture that also has the
+best mean test score, so the switch cannot be shown to be blind to the test set. Until then the app served
+`F-P__resnet18_ft__s0`, which was fixed in the first commit before any test result existed; its numbers
+remain in the results tables. The app runs on CPU, and its raw probabilities match the saved evaluation
+predictions (tested).
+
+**Reliability layer (app only; the model weights are unchanged).** Temperature scaling (one scalar fitted
+on the validation split), an abstention threshold on the calibrated top-class probability chosen on
+validation, and a Mahalanobis out-of-distribution check on the penultimate embedding with a threshold at
+the 95th percentile of validation scores. Measured behaviour on the test split and on tumour-free,
+other-source and corrupted inputs: [RELIABILITY.md](../reports/reliability/RELIABILITY.md). In short,
+these reduce but do not remove confident errors, and a fraction of tumour-free slices still passes both
+checks and is labelled with a tumour type.
 
 **Input preprocessing.** Grayscale image, stored as a 256 px cache, resized to 224 px, replicated to three
 channels, and normalised with ImageNet constants. No statistics are fitted on the data. The app applies
-simple input checks (colour content, aspect ratio, contrast, size). These are heuristics, not an
-out-of-distribution detector.
+simple input checks (colour content, aspect ratio, contrast, size, background share). These are
+heuristics and only produce warnings; the separate OOD check is described above.
 
 **Training data and protocol.** Figshare slices only, using the patient-grouped split F-P. For seed 0 the
 split has 1,958 training, 492 validation and 614 test slices (286 glioma, 141 meningioma, 187 pituitary in
@@ -102,8 +118,8 @@ Every performance number in this section uses these definitions:
 |---|---|---|---|---|
 | `smallcnn` | 0.841 ± 0.074 | 0.841 ± 0.068 | 0.973 | 0.058 |
 | `resnet18_frozen` | 0.851 ± 0.033 | 0.839 ± 0.027 | 0.957 | 0.070 |
-| `resnet18_ft` (app model) | 0.927 ± 0.031 | 0.921 ± 0.031 | 0.989 | 0.031 |
-| `efficientnet_b0_ft` | 0.943 ± 0.008 | 0.938 ± 0.006 | 0.992 | 0.039 |
+| `resnet18_ft` (app model until 2026-12-01) | 0.927 ± 0.031 | 0.921 ± 0.031 | 0.989 | 0.031 |
+| `efficientnet_b0_ft` (app model since 2026-12-01) | 0.943 ± 0.008 | 0.938 ± 0.006 | 0.992 | 0.039 |
 
 ROC-AUC and ECE are means over three seeds. The source table reports no SD for them.
 
@@ -116,10 +132,19 @@ patients (46 to 48 per seed).
 |---|---|---|
 | `smallcnn` | 0.871 ± 0.059 | 0.877 ± 0.057 |
 | `resnet18_frozen` | 0.900 ± 0.024 | 0.904 ± 0.022 |
-| `resnet18_ft` (app model) | 0.943 ± 0.026 | 0.943 ± 0.025 |
-| `efficientnet_b0_ft` | 0.943 ± 0.013 | 0.945 ± 0.010 |
+| `resnet18_ft` (app model until 2026-12-01) | 0.943 ± 0.026 | 0.943 ± 0.025 |
+| `efficientnet_b0_ft` (app model since 2026-12-01) | 0.943 ± 0.013 | 0.945 ± 0.010 |
 
-### F-P, seed 0, `resnet18_ft` (app model), 95 % cluster-bootstrap CIs
+### F-P, seed 0, `efficientnet_b0_ft` (app model since 2026-12-01), 95 % cluster-bootstrap CIs
+
+From `reports/results/RESULTS.md`.
+
+| Unit | Clusters | Accuracy [95 % CI] | Macro-F1 [95 % CI] |
+|---|---|---|---|
+| Slice (614 slices) | 46 patients | 0.951 [0.900, 0.984] | 0.945 [0.885, 0.981] |
+| Patient | 46 patients | 0.935 [0.848, 1.000] | 0.940 [0.865, 1.000] |
+
+### F-P, seed 0, `resnet18_ft` (app model until 2026-12-01), 95 % cluster-bootstrap CIs
 
 | Unit | Clusters | Accuracy [95 % CI] | Macro-F1 [95 % CI] |
 |---|---|---|---|
@@ -268,16 +293,19 @@ mritrust download         # about 1.05 GB: Figshare (MD5-verified) and Kaggle v2
 mritrust prepare          # .mat to PNG and masks; data/manifests/images.csv; fingerprints
 mritrust audit            # reports/audit/
 mritrust cache            # 256 px grayscale memmap
-mritrust train --protocol F-P --model resnet18_ft --seed 0   # the app's model
+mritrust train --protocol F-P --model efficientnet_b0_ft --seed 0   # the app's model
 mritrust verify && mritrust report                             # reports/results/
+mritrust reliability --run F-P__efficientnet_b0_ft__s0         # calibration, abstention, OOD, model manifest
 python -m pytest
 ```
 
 - **Do not run `mritrust split`.** The committed split files define the experiments, and the command refuses
   to overwrite them. Group-aware splits are not bit-reproducible across library versions
   ([LIMITATIONS.md](LIMITATIONS.md)).
-- The app needs the checkpoint at `runs/F-P__resnet18_ft__s0/best.pt`, or a path in the `MRITRUST_CHECKPOINT`
-  environment variable. Start it with `mritrust serve`, which binds to http://127.0.0.1:8000.
+- The app needs the checkpoint named in `artifacts/model_manifest.json` (`runs/F-P__efficientnet_b0_ft__s0/best.pt`),
+  or a path in the `MRITRUST_CHECKPOINT` environment variable. A retrained checkpoint has a different SHA-256 from the
+  one in the committed manifest (GPU training is not bit-reproducible), so the app reports that the manifest does
+  not apply until `mritrust reliability` has been run for it. Start it with `mritrust serve`, which binds to http://127.0.0.1:8000.
 - Training takes about 15 minutes on an Apple-silicon GPU and a few minutes on a Kaggle T4
   ([README](../README.md)). A Colab or Kaggle notebook is at [train_colab.ipynb](../notebooks/train_colab.ipynb).
 
