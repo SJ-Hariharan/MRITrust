@@ -69,3 +69,28 @@ def reports_dir() -> Path:
 FIGSHARE_CLASSES = ["glioma", "meningioma", "pituitary"]
 FIGSHARE_LABEL_CODE = {1: "meningioma", 2: "glioma", 3: "pituitary"}
 KAGGLE_CLASSES = ["glioma", "meningioma", "notumor", "pituitary"]
+
+
+# ---- model manifest (torch-free, used by the app and `mritrust doctor`) ----
+FALLBACK_RUN = "F-P__efficientnet_b0_ft__s0"
+
+
+def manifest_path() -> Path:
+    env = os.environ.get("MRITRUST_MANIFEST")
+    return Path(env) if env else REPO_ROOT / "artifacts" / "model_manifest.json"
+
+
+def load_manifest() -> dict | None:
+    """The committed model manifest (written by `mritrust reliability`), or None if absent/unreadable."""
+    import json
+
+    p = manifest_path()
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def default_run() -> str:
+    m = load_manifest()
+    return m["run"] if m and m.get("run") else FALLBACK_RUN

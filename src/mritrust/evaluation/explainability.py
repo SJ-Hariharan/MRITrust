@@ -49,6 +49,7 @@ class GradCAM:
         x = x.clone().requires_grad_(True)  # ensures a graph even when the backbone is frozen
         with torch.enable_grad():
             logits = self.model(x)
+            self.logits = logits.detach()[0].float().cpu()
             c = int(logits.argmax(1)) if class_idx is None else class_idx
             self.model.zero_grad(set_to_none=True)
             logits[0, c].backward()

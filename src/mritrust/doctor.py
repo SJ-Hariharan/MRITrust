@@ -21,9 +21,8 @@ import sys
 from importlib import metadata, util
 from pathlib import Path
 
-from mritrust.config import REPO_ROOT, cache_dir, data_dir, manifests_dir, reports_dir, runs_dir
+from mritrust.config import REPO_ROOT, cache_dir, data_dir, default_run, manifests_dir, reports_dir, runs_dir
 
-DEFAULT_RUN = "F-P__resnet18_ft__s0"  # same as mritrust.models.predict.DEFAULT_RUN (kept torch-free; tested)
 TESTED_PYTHON = (3, 12)  # the only version CI runs (.github/workflows/ci.yml)
 
 # distribution name -> import name, grouped as in pyproject.toml
@@ -90,14 +89,14 @@ def check_local() -> dict:
         if "path" in header and len(row) == len(header):
             first = row[header.index("path")]
     env = os.environ.get("MRITRUST_CHECKPOINT")
-    ckpt = Path(env) if env else runs_dir() / DEFAULT_RUN / "best.pt"
+    ckpt = Path(env) if env else runs_dir() / default_run() / "best.pt"
     return {
         "data_dir": str(data_dir()),
         "prepared_images": {"ok": bool(first) and (data_dir() / first).exists(),
                             "how": "mritrust download && mritrust prepare  (~1.05 GB download)"},
         "image_cache": {"ok": (cache_dir() / "index.json").exists(), "how": "mritrust cache  (after prepare)"},
         "checkpoint": {"ok": ckpt.exists(), "path": str(ckpt),
-                       "how": "mritrust train --protocol F-P --model resnet18_ft --seed 0  (after cache), "
+                       "how": "mritrust train --protocol F-P --model efficientnet_b0_ft --seed 0 && mritrust reliability  (after cache), "
                               "or import a notebook run with `mritrust import-runs`, or set MRITRUST_CHECKPOINT"},
     }
 

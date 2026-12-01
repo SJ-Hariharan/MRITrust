@@ -12,7 +12,8 @@ import mritrust.api.main as api
 from mritrust import cli, doctor
 from mritrust.config import MissingInput, REPO_ROOT, reports_dir
 from mritrust.models.architectures import build_model
-from mritrust.models.predict import DEFAULT_RUN, CheckpointMissing
+from mritrust.config import default_run
+from mritrust.models.predict import DEFAULT_RUN, CheckpointMissing, default_checkpoint
 
 STATIC = REPO_ROOT / "src" / "mritrust" / "api" / "static"
 
@@ -31,8 +32,10 @@ def _cli(monkeypatch, *args):
 
 
 # --------------------------------------------------------------------- doctor
-def test_doctor_default_run_matches_predictor():
-    assert doctor.DEFAULT_RUN == DEFAULT_RUN
+def test_doctor_default_run_matches_predictor(monkeypatch):
+    monkeypatch.delenv("MRITRUST_CHECKPOINT", raising=False)
+    assert DEFAULT_RUN == default_run()
+    assert doctor.check_local()["checkpoint"]["path"] == str(default_checkpoint())
 
 
 def test_doctor_on_a_fresh_clone(no_data, capsys):
@@ -132,9 +135,9 @@ def test_model_card_labels_fx_as_stress_test(monkeypatch, tmp_path):
 
 
 def test_ui_labels_provenance_and_never_calls_fx_external():
-    js = (STATIC / "app.js").read_text()
+    js = "\n".join((STATIC / f).read_text() for f in ("views.js", "app.js", "pages.js"))
     assert '"Live inference"' in js and '"Precomputed"' in js
-    assert js.count('prov("pre"') >= 3 and js.count('prov("live"') == 1
+    assert js.count('prov("pre"') >= 6 and js.count('prov("live"') == 1
     assert "External evaluation" not in js and "different dataset the model never saw" not in js
     assert 'id="mode"' in (STATIC / "index.html").read_text()
 
@@ -142,7 +145,7 @@ def test_ui_labels_provenance_and_never_calls_fx_external():
 def test_ui_has_no_mock_prediction_path():
     js = (STATIC / "app.js").read_text()
     # predictions are only ever rendered from the /api/predict response
-    assert js.count("renderResult(") == 2 and "fetchJSON(\"/api/predict\"" in js
+    assert js.count("renderResult(") == 2 and 'const url = "/api/predict"' in js and "fetchJSON(url, { method: \"POST\"" in js
     assert not np.any([w in js.lower() for w in ("mock", "fake_pred", "demo_prediction")])
 
 

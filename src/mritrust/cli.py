@@ -7,11 +7,17 @@ Typical order:
   mritrust split        # protocol split files (refuses to overwrite the committed ones)
   mritrust cache        # 256 px grayscale memmap for training
   mritrust shortcuts    # non-CNN shortcut baselines
-  mritrust train --protocol F-P --model resnet18_ft --seed 0
+  mritrust train --protocol F-P --model efficientnet_b0_ft --seed 0
   mritrust import-runs ARCHIVE.zip [--dry-run]   # merge runs trained elsewhere (never overwrites)
   mritrust gradcam      # Grad-CAM vs expert masks (after training)
   mritrust sanity train-random-labels | run   # Grad-CAM sanity checks (Adebayo et al. 2018)
   mritrust bdx download|prepare|audit|evaluate  # BD-X independent-source stress test (docs/EXTERNAL_BDNEURO.md)
+  mritrust select       # final-model selection on VALIDATION metrics (reports/selection/)
+  mritrust reliability  # temperature scaling, abstention, OOD evaluation, artifacts/model_manifest.json
+  mritrust errors       # error analysis of the selected model on its test split (reports/errors/)
+  mritrust xai-checks   # Grad-CAM perturbation / class-contrast / border checks (reports/explainability/)
+  mritrust dataset-report   # reports/dataset_audit.md + figures (data quality, composition, splits)
+  mritrust curves       # reports/training/training_curves.json (from runs/*/history.csv)
   mritrust verify       # integrity: split checksums, runs match committed splits
   mritrust report       # aggregate everything into reports/results/
   mritrust serve        # web app on http://127.0.0.1:8000
@@ -76,6 +82,24 @@ def _dispatch(cmd: str, rest: list[str]) -> None:
         f(rest)
     elif cmd == "bdx":
         from mritrust.external.bdneuro import main as f
+        f(rest)
+    elif cmd == "select":
+        from mritrust.reliability.selection import main as f
+        f(rest)
+    elif cmd == "reliability":
+        from mritrust.reliability.pipeline import main as f
+        f(rest)
+    elif cmd == "errors":
+        from mritrust.reliability.errors import main as f
+        f(rest)
+    elif cmd == "xai-checks":
+        from mritrust.reliability.xai_checks import main as f
+        f(rest)
+    elif cmd == "dataset-report":
+        from mritrust.data.dataset_report import main as f
+        f(rest)
+    elif cmd == "curves":
+        from mritrust.evaluation.curves import main as f
         f(rest)
     elif cmd == "verify":
         from mritrust.verify import main as f

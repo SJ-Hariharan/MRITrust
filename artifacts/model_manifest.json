@@ -1,0 +1,119 @@
+{
+  "manifest_version": 1,
+  "model_name": "mritrust-efficientnet_b0_ft-F-P-s0",
+  "model_version": "1.0.0",
+  "created_at": "2026-12-01T18:31:04+00:00",
+  "architecture": "efficientnet_b0_ft",
+  "classes": [
+    "glioma",
+    "meningioma",
+    "pituitary"
+  ],
+  "protocol": "F-P",
+  "seed": 0,
+  "run": "F-P__efficientnet_b0_ft__s0",
+  "selection_report": "reports/selection/MODEL_SELECTION.md",
+  "dataset": {
+    "name": "Figshare brain tumor dataset (Cheng et al. 2015/2016)",
+    "version": "figshare article 1512427 v8",
+    "doi": "10.6084/m9.figshare.1512427.v8",
+    "licence": "CC BY 4.0",
+    "images_manifest": "data/manifests/images.csv"
+  },
+  "split": {
+    "file": "data/manifests/splits/F-P_seed0.csv",
+    "sha256": "dbfa3bfa8e860797505d68492bc8d43457cdc430b641d7c00a6e29c5bca737c3",
+    "unit": "patient",
+    "n": {
+      "train": 1958,
+      "val": 492,
+      "test": 614
+    }
+  },
+  "preprocessing": {
+    "decode": "PIL; first frame of multi-frame files",
+    "grayscale": "PIL convert('L')",
+    "resize_1": "256x256 bilinear (non-aspect-preserving)",
+    "resize_2": "224x224 bilinear, antialias",
+    "channels": "grayscale replicated to 3",
+    "normalise": {
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "augmentation_at_inference": null,
+    "code": "mritrust.models.predict.preprocess (shared with training cache + eval transform)"
+  },
+  "training": {
+    "train": {
+      "epochs": 20,
+      "batch_size": 32,
+      "lr": 0.0003,
+      "head_lr": 0.001,
+      "weight_decay": 0.0001,
+      "patience": 5,
+      "num_workers": 0,
+      "class_weighting": "inverse_frequency",
+      "label_smoothing": 0.0
+    },
+    "image": {
+      "cache_size": 256,
+      "input_size": 224
+    },
+    "epochs": 20,
+    "lr": 0.0003,
+    "best_epoch": 12,
+    "epochs_run": 18,
+    "device": "cuda",
+    "environment": null
+  },
+  "checkpoint": {
+    "path": "runs/F-P__efficientnet_b0_ft__s0/best.pt",
+    "sha256": "e8939423eb8117aea4362e3f66b13075cb5ab5469fbd8ffe523b057d604f1369",
+    "distributed": false
+  },
+  "calibration": {
+    "method": "temperature scaling",
+    "temperature": 1.499596494400413,
+    "fitted_on": "validation split",
+    "val_ece_before": 0.018282408576186127,
+    "val_ece_after": 0.012992291007100035
+  },
+  "abstention": {
+    "threshold": 0.8892666697502136,
+    "rule": "lowest threshold with validation selective risk <= 0.01",
+    "target_risk": 0.01,
+    "min_coverage": 0.8,
+    "floor": 0.5,
+    "val_coverage": 0.9491869918699187,
+    "val_selective_risk": 0.008565310492505307,
+    "applies_to": "calibrated top-class probability"
+  },
+  "ood": {
+    "method": "mahalanobis (penultimate embedding, train-split class means, Ledoit-Wolf shared covariance)",
+    "threshold": 3390.335020467116,
+    "threshold_rule": "95th percentile of validation scores",
+    "stats_file": "runs/F-P__efficientnet_b0_ft__s0/reliability_stats.npz",
+    "stats_sha256": "9eb4ad9a973b215cbac0b0a4c95a0943ab2de95e6e9eec5c88581cf02ffcb084"
+  },
+  "evaluation_reports": [
+    "reports/results/RESULTS.md",
+    "reports/reliability/RELIABILITY.md",
+    "reports/errors/ERROR_ANALYSIS.md",
+    "reports/explainability/EXPLAINABILITY.md"
+  ],
+  "known_limitations": [
+    "Three tumour-type classes only; no 'no tumour' class.",
+    "Trained and tested on one public dataset (two hospitals in China, 2005-2010); no independent external cohort.",
+    "Single curated 2-D T1-weighted contrast-enhanced slices; not a whole-scan reader.",
+    "Calibration and OOD thresholds were fitted on ~35 validation patients and may not transfer to other sources.",
+    "Not clinically validated; not a medical device."
+  ]
+}

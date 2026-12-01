@@ -169,6 +169,8 @@ def test_input_validation(client):
     assert post(good[: len(good) // 2]).status_code == 415  # truncated file
     rgba = np.zeros((128, 128, 4), np.uint8)
     rgba[..., 3] = 255
+    assert post(_png(rgba)).status_code == 422  # decodes, but blank: rejected as empty input
+    rgba[32:96, 32:96, :3] = 120
     assert post(_png(rgba)).status_code == 200
 
 

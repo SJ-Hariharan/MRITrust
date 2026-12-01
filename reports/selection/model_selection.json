@@ -1,0 +1,204 @@
+{
+  "protocol": "F-P",
+  "rule": "1. Candidates: every architecture trained under the primary protocol F-P (patient-grouped), 3 seeds each.\n2. Primary criterion: mean validation macro-F1 over the seeds.\n3. Architectures whose mean is within ``TIE_MARGIN`` of the best are treated as tied; among tied ones\n   prefer the lower mean validation ECE, then the smaller parameter count.\n4. Reported alongside (not used to rank unless tied): SD of val macro-F1 across seeds (stability),\n   balanced accuracy (= macro recall), the worst per-class recall, parameter count and CPU latency.\n5. The deployed checkpoint is the selected architecture's seed with the highest validation macro-F1\n   among seeds whose checkpoint was retained (``train.py`` keeps seed 0 only, a policy fixed before\n   any result was seen).",
+  "tie_margin": 0.01,
+  "table": [
+    {
+      "model": "smallcnn",
+      "n_seeds": 3,
+      "val_macro_f1_mean": 0.8830576858710358,
+      "val_macro_f1_sd": 0.0796255083343623,
+      "val_balanced_accuracy_mean": 0.8987825360871687,
+      "val_min_class_recall_mean": 0.8271489934275217,
+      "val_ece_mean": 0.04668326871747247,
+      "params": 1184803,
+      "cpu_latency_ms": 27.772499997809064
+    },
+    {
+      "model": "resnet18_frozen",
+      "n_seeds": 3,
+      "val_macro_f1_mean": 0.8272058652863351,
+      "val_macro_f1_sd": 0.007352958803002397,
+      "val_balanced_accuracy_mean": 0.8328885877459739,
+      "val_min_class_recall_mean": 0.7616570925839673,
+      "val_ece_mean": 0.05999517450891536,
+      "params": 11178051,
+      "cpu_latency_ms": 49.3544170021778
+    },
+    {
+      "model": "resnet18_ft",
+      "n_seeds": 3,
+      "val_macro_f1_mean": 0.9334836411234475,
+      "val_macro_f1_sd": 0.03966934712667911,
+      "val_balanced_accuracy_mean": 0.9310879393290706,
+      "val_min_class_recall_mean": 0.892359686651429,
+      "val_ece_mean": 0.02731254076973856,
+      "params": 11178051,
+      "cpu_latency_ms": 53.56729200138943
+    },
+    {
+      "model": "efficientnet_b0_ft",
+      "n_seeds": 3,
+      "val_macro_f1_mean": 0.9510869520055825,
+      "val_macro_f1_sd": 0.024547593902822202,
+      "val_balanced_accuracy_mean": 0.9566779755199142,
+      "val_min_class_recall_mean": 0.9367627296571736,
+      "val_ece_mean": 0.030822803960421547,
+      "params": 4011391,
+      "cpu_latency_ms": 732.7201669977512
+    }
+  ],
+  "tied": [
+    "efficientnet_b0_ft"
+  ],
+  "selected_model": "efficientnet_b0_ft",
+  "selected_run": "F-P__efficientnet_b0_ft__s0",
+  "selected_run_val_macro_f1": 0.9753264395859859,
+  "runs": [
+    {
+      "run": "F-P__efficientnet_b0_ft__s0",
+      "model": "efficientnet_b0_ft",
+      "seed": 0,
+      "val_macro_f1": 0.9753264395859859,
+      "val_balanced_accuracy": 0.9794450253669494,
+      "val_ece": 0.018282409181924388,
+      "val_brier": 0.04045669960292622,
+      "val_min_class_recall": 0.9602649006622517,
+      "checkpoint_retained": true,
+      "best_epoch": 12
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s1",
+      "model": "efficientnet_b0_ft",
+      "seed": 1,
+      "val_macro_f1": 0.9516919792466205,
+      "val_balanced_accuracy": 0.9581540441974067,
+      "val_ece": 0.027134303276131793,
+      "val_brier": 0.07188578430278546,
+      "val_min_class_recall": 0.9473684210526315,
+      "checkpoint_retained": false,
+      "best_epoch": 9
+    },
+    {
+      "run": "F-P__efficientnet_b0_ft__s2",
+      "model": "efficientnet_b0_ft",
+      "seed": 2,
+      "val_macro_f1": 0.9262424371841411,
+      "val_balanced_accuracy": 0.9324348569953865,
+      "val_ece": 0.04705169942320847,
+      "val_brier": 0.11657207097996573,
+      "val_min_class_recall": 0.9026548672566371,
+      "checkpoint_retained": false,
+      "best_epoch": 4
+    },
+    {
+      "run": "F-P__resnet18_frozen__s0",
+      "model": "resnet18_frozen",
+      "seed": 0,
+      "val_macro_f1": 0.8265141735948078,
+      "val_balanced_accuracy": 0.8256535892271263,
+      "val_ece": 0.05351966783040907,
+      "val_brier": 0.22549258061986566,
+      "val_min_class_recall": 0.7079646017699115,
+      "checkpoint_retained": true,
+      "best_epoch": 6
+    },
+    {
+      "run": "F-P__resnet18_frozen__s1",
+      "model": "resnet18_frozen",
+      "seed": 1,
+      "val_macro_f1": 0.8202231931979216,
+      "val_balanced_accuracy": 0.8272354463489792,
+      "val_ece": 0.0846629638255127,
+      "val_brier": 0.2593898272224852,
+      "val_min_class_recall": 0.7787610619469026,
+      "checkpoint_retained": false,
+      "best_epoch": 2
+    },
+    {
+      "run": "F-P__resnet18_frozen__s2",
+      "model": "resnet18_frozen",
+      "seed": 2,
+      "val_macro_f1": 0.8348802290662757,
+      "val_balanced_accuracy": 0.8457767276618161,
+      "val_ece": 0.04180289187082431,
+      "val_brier": 0.2457274417396903,
+      "val_min_class_recall": 0.7982456140350878,
+      "checkpoint_retained": false,
+      "best_epoch": 8
+    },
+    {
+      "run": "F-P__resnet18_ft__s0",
+      "model": "resnet18_ft",
+      "seed": 0,
+      "val_macro_f1": 0.9728516846365817,
+      "val_balanced_accuracy": 0.972057456148919,
+      "val_ece": 0.013330085369629596,
+      "val_brier": 0.04507429388738824,
+      "val_min_class_recall": 0.9602649006622517,
+      "checkpoint_retained": true,
+      "best_epoch": 14
+    },
+    {
+      "run": "F-P__resnet18_ft__s1",
+      "model": "resnet18_ft",
+      "seed": 1,
+      "val_macro_f1": 0.8935197040830843,
+      "val_balanced_accuracy": 0.8836722390672612,
+      "val_ece": 0.03388221870835234,
+      "val_brier": 0.13008956445402375,
+      "val_min_class_recall": 0.8053097345132744,
+      "checkpoint_retained": false,
+      "best_epoch": 0
+    },
+    {
+      "run": "F-P__resnet18_ft__s2",
+      "model": "resnet18_ft",
+      "seed": 2,
+      "val_macro_f1": 0.9340795346506763,
+      "val_balanced_accuracy": 0.9375341227710313,
+      "val_ece": 0.034725318231233746,
+      "val_brier": 0.09357097796438231,
+      "val_min_class_recall": 0.911504424778761,
+      "checkpoint_retained": false,
+      "best_epoch": 13
+    },
+    {
+      "run": "F-P__smallcnn__s0",
+      "model": "smallcnn",
+      "seed": 0,
+      "val_macro_f1": 0.7951690349719014,
+      "val_balanced_accuracy": 0.8270560286903744,
+      "val_ece": 0.08074020176399045,
+      "val_brier": 0.3330319338806828,
+      "val_min_class_recall": 0.6710526315789473,
+      "checkpoint_retained": true,
+      "best_epoch": 4
+    },
+    {
+      "run": "F-P__smallcnn__s1",
+      "model": "smallcnn",
+      "seed": 1,
+      "val_macro_f1": 0.9503881260011813,
+      "val_balanced_accuracy": 0.9604164717406048,
+      "val_ece": 0.032100609647549246,
+      "val_brier": 0.07604576606760491,
+      "val_min_class_recall": 0.9254385964912281,
+      "checkpoint_retained": false,
+      "best_epoch": 16
+    },
+    {
+      "run": "F-P__smallcnn__s2",
+      "model": "smallcnn",
+      "seed": 2,
+      "val_macro_f1": 0.9036158966400248,
+      "val_balanced_accuracy": 0.9088751078305269,
+      "val_ece": 0.027208994740877703,
+      "val_brier": 0.13813930555729426,
+      "val_min_class_recall": 0.8849557522123894,
+      "checkpoint_retained": false,
+      "best_epoch": 17
+    }
+  ],
+  "caveat": "Validation macro-F1 is also the early-stopping criterion, so it is optimistically biased for every candidate alike. Validation sets are small (492 slices, ~35 patients per seed). This code reads no test metric, but the rule was written (2026-12-01) after the test results of all candidates had been published in v0.1, and it selects the architecture that also has the best mean test score. The decision to replace the original app model (ResNet-18, fixed before any test result) can therefore not be shown to be blind to the test set: treat the deployed model's test numbers as internal estimates that informed a deployment choice, not as a pristine held-out result."
+}

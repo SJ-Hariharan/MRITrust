@@ -24,9 +24,10 @@ from mritrust.config import MissingInput, cache_dir, data_dir, load_config, mani
 
 
 def load_gray_resized(path, size: int) -> np.ndarray:
+    from mritrust.models.data import gray_resized
+
     with Image.open(path) as im:
-        g = im.convert("L")
-        return np.asarray(g.resize((size, size), Image.Resampling.BILINEAR), dtype=np.uint8)
+        return gray_resized(im, size)
 
 
 def build_cache() -> None:

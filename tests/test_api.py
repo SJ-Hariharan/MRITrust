@@ -43,10 +43,19 @@ def test_invalid_uploads(client):
 
 
 @needs_checkpoint
-def test_colour_photo_gets_warning(client):
+def test_colour_photo_gets_warning_and_no_reported_class(client):
     rgb = np.zeros((200, 200, 3), np.uint8); rgb[..., 0] = 200; rgb[50:150, 50:150, 2] = 255
     r = client.post("/api/predict", files={"file": ("c.png", _png(rgb), "image/png")}).json()
-    assert any("colour" in w for w in r["warnings"])
+    assert any("colour" in w for w in r["warnings"]) and r["input_quality"]["status"] == "warn"
+    if r["decision"]["status"] == "class_reported":  # warnings do not withhold by themselves, but must be flagged in the message
+        assert "Input-quality warnings apply" in r["decision"]["message"]
+
+
+@needs_checkpoint
+def test_noise_image_is_not_given_a_class(client):
+    arr = np.random.default_rng(0).integers(0, 256, (256, 256), dtype=np.uint8)
+    r = client.post("/api/predict", files={"file": ("n.png", _png(arr), "image/png")}).json()
+    assert r["ood"]["flagged"] and r["reported_class"] is None
 
 
 @needs_checkpoint
@@ -66,9 +75,16 @@ def test_app_reproduces_saved_test_predictions(client):
         with open(data_dir() / m.loc[r.uid, "path"], "rb") as f:
             out = client.post("/api/predict", files={"file": ("x.png", f.read(), "image/png")}).json()
         saved = np.array([getattr(r, f"p_{c}") for c in out["classes"]])
-        got = np.array([out["probabilities"][c] for c in out["classes"]])
+        got = np.array([out["raw_probabilities"][c] for c in out["classes"]])
         assert np.allclose(saved, got, atol=2e-3), (r.uid, saved, got)
         assert out["predicted_class"] == r.pred
+        # calibrated probabilities = softmax(log p / T) with the manifest temperature
+        cal = out["calibration"]
+        assert cal["applied"] and cal["temperature"] > 0
+        z = np.log(np.clip(saved, 1e-12, 1)) / cal["temperature"]
+        exp = np.exp(z - z.max()) / np.exp(z - z.max()).sum()
+        assert np.allclose(exp, [out["probabilities"][c] for c in out["classes"]], atol=5e-3)
+        assert out["ood"]["available"] and out["decision"]["status"] in ("class_reported", "abstain_low_confidence", "outside_operating_conditions")
         assert out["gradcam_png"].startswith("data:image/png;base64,")
 
 

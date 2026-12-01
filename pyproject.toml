@@ -34,7 +34,7 @@ dependencies = [
 [project.optional-dependencies]
 app = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]
 data = ["kagglehub>=0.3"]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
 
 [project.urls]
 Repository = "https://github.com/SJ-Hariharan/MRITrust"
@@ -53,3 +53,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+# Correctness-focused set (pyflakes, syntax errors, mutable defaults). Style is not auto-reformatted:
+# the reviewed research code keeps its layout; whitespace is checked separately in CI.
+select = ["F", "E9", "W6", "B006"]

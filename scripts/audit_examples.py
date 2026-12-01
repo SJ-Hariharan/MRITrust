@@ -4,7 +4,6 @@ Licensing: only Figshare slices (CC BY 4.0) and Kaggle files that are copies of 
 shown. Kaggle images from other sources (Br35H, listed on Kaggle as "Data files (c) Original Authors";
 SARTAJ) are never rendered, because their redistribution terms are not clearly open.
 """
-import sys
 import numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

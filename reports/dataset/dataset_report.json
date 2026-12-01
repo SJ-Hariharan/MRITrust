@@ -1,0 +1,639 @@
+{
+  "generated_at": "2026-12-01T17:33:56+00:00",
+  "composition": {
+    "figshare": {
+      "n": 3064,
+      "by_label": {
+        "glioma": 1426,
+        "meningioma": 708,
+        "pituitary": 930
+      },
+      "by_source_split_label": {
+        "none/glioma": 1426,
+        "none/meningioma": 708,
+        "none/pituitary": 930
+      },
+      "patients": 233
+    },
+    "kaggle": {
+      "n": 7200,
+      "by_label": {
+        "glioma": 1800,
+        "meningioma": 1800,
+        "notumor": 1800,
+        "pituitary": 1800
+      },
+      "by_source_split_label": {
+        "test/glioma": 400,
+        "test/meningioma": 400,
+        "test/notumor": 400,
+        "test/pituitary": 400,
+        "train/glioma": 1400,
+        "train/meningioma": 1400,
+        "train/notumor": 1400,
+        "train/pituitary": 1400
+      },
+      "patients": null
+    }
+  },
+  "quality": {
+    "figshare": {
+      "n": 3064,
+      "dimensions_top": {
+        "512x512": 3049,
+        "256x256": 15
+      },
+      "n_distinct_dimensions": 2,
+      "square_fraction": 1.0,
+      "stored_mode": {
+        "L": 3064
+      },
+      "colour_content_fraction(chroma>1)": 0.0,
+      "blank_images(std<5)": 0,
+      "mostly_black_images(>95%)": 0,
+      "mean_intensity_by_class": {
+        "glioma": 33.61,
+        "meningioma": 39.98,
+        "pituitary": 49.11
+      },
+      "std_intensity_by_class": {
+        "glioma": 38.61,
+        "meningioma": 45.06,
+        "pituitary": 41.34
+      },
+      "black_fraction_by_class": {
+        "glioma": 0.513,
+        "meningioma": 0.497,
+        "pituitary": 0.302
+      }
+    },
+    "kaggle": {
+      "n": 7200,
+      "dimensions_top": {
+        "512x512": 5014,
+        "225x225": 338,
+        "630x630": 90,
+        "201x251": 57,
+        "228x221": 51,
+        "232x217": 50
+      },
+      "n_distinct_dimensions": 447,
+      "square_fraction": 0.7870833333333334,
+      "stored_mode": {
+        "RGB": 4129,
+        "L": 3067,
+        "RGBA": 3,
+        "P": 1
+      },
+      "colour_content_fraction(chroma>1)": 0.0043055555555555555,
+      "blank_images(std<5)": 0,
+      "mostly_black_images(>95%)": 0,
+      "mean_intensity_by_class": {
+        "glioma": 34.74,
+        "meningioma": 44.69,
+        "notumor": 61.43,
+        "pituitary": 49.37
+      },
+      "std_intensity_by_class": {
+        "glioma": 39.3,
+        "meningioma": 47.2,
+        "notumor": 60.58,
+        "pituitary": 41.56
+      },
+      "black_fraction_by_class": {
+        "glioma": 0.503,
+        "meningioma": 0.457,
+        "notumor": 0.328,
+        "pituitary": 0.304
+      }
+    }
+  },
+  "decode_check": {
+    "checked": 10264,
+    "failed": 0,
+    "failures": []
+  },
+  "provenance": {
+    "figshare_derived": 4839,
+    "figshare": 3064,
+    "non_figshare": 2361
+  },
+  "splits": [
+    {
+      "file": "F-P_seed0.csv",
+      "protocol": "F-P",
+      "n": 3064,
+      "per_split": {
+        "train": 1958,
+        "test": 614,
+        "val": 492
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 286,
+          "meningioma": 141,
+          "pituitary": 187
+        },
+        "train": {
+          "glioma": 912,
+          "meningioma": 454,
+          "pituitary": 592
+        },
+        "val": {
+          "glioma": 228,
+          "meningioma": 113,
+          "pituitary": 151
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    },
+    {
+      "file": "F-P_seed1.csv",
+      "protocol": "F-P",
+      "n": 3064,
+      "per_split": {
+        "train": 1959,
+        "test": 613,
+        "val": 492
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 284,
+          "meningioma": 142,
+          "pituitary": 187
+        },
+        "train": {
+          "glioma": 914,
+          "meningioma": 453,
+          "pituitary": 592
+        },
+        "val": {
+          "glioma": 228,
+          "meningioma": 113,
+          "pituitary": 151
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    },
+    {
+      "file": "F-P_seed2.csv",
+      "protocol": "F-P",
+      "n": 3064,
+      "per_split": {
+        "train": 1958,
+        "test": 614,
+        "val": 492
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 286,
+          "meningioma": 141,
+          "pituitary": 187
+        },
+        "train": {
+          "glioma": 912,
+          "meningioma": 454,
+          "pituitary": 592
+        },
+        "val": {
+          "glioma": 228,
+          "meningioma": 113,
+          "pituitary": 151
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    },
+    {
+      "file": "F-R_seed0.csv",
+      "protocol": "F-R",
+      "n": 3064,
+      "per_split": {
+        "train": 1960,
+        "test": 613,
+        "val": 491
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 285,
+          "meningioma": 142,
+          "pituitary": 186
+        },
+        "train": {
+          "glioma": 913,
+          "meningioma": 452,
+          "pituitary": 595
+        },
+        "val": {
+          "glioma": 228,
+          "meningioma": 114,
+          "pituitary": 149
+        }
+      },
+      "patients_crossing_splits": 212,
+      "linked_patients_crossing_splits": 212,
+      "near_duplicate_groups_crossing_splits": 75,
+      "leak_groups_crossing_splits": 212
+    },
+    {
+      "file": "F-R_seed1.csv",
+      "protocol": "F-R",
+      "n": 3064,
+      "per_split": {
+        "train": 1960,
+        "test": 613,
+        "val": 491
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 285,
+          "meningioma": 142,
+          "pituitary": 186
+        },
+        "train": {
+          "glioma": 912,
+          "meningioma": 452,
+          "pituitary": 596
+        },
+        "val": {
+          "glioma": 229,
+          "meningioma": 114,
+          "pituitary": 148
+        }
+      },
+      "patients_crossing_splits": 212,
+      "linked_patients_crossing_splits": 212,
+      "near_duplicate_groups_crossing_splits": 77,
+      "leak_groups_crossing_splits": 212
+    },
+    {
+      "file": "F-R_seed2.csv",
+      "protocol": "F-R",
+      "n": 3064,
+      "per_split": {
+        "train": 1960,
+        "test": 613,
+        "val": 491
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 285,
+          "meningioma": 142,
+          "pituitary": 186
+        },
+        "train": {
+          "glioma": 912,
+          "meningioma": 452,
+          "pituitary": 596
+        },
+        "val": {
+          "glioma": 229,
+          "meningioma": 114,
+          "pituitary": 148
+        }
+      },
+      "patients_crossing_splits": 212,
+      "linked_patients_crossing_splits": 212,
+      "near_duplicate_groups_crossing_splits": 82,
+      "leak_groups_crossing_splits": 212
+    },
+    {
+      "file": "F-X_seed0.csv",
+      "protocol": "F-X",
+      "n": 394,
+      "per_split": {
+        "test": 394
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 64,
+          "meningioma": 303,
+          "pituitary": 27
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    },
+    {
+      "file": "K-A_seed0.csv",
+      "protocol": "K-A",
+      "n": 7200,
+      "per_split": {
+        "train": 4480,
+        "test": 1600,
+        "val": 1120
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 400,
+          "meningioma": 400,
+          "notumor": 400,
+          "pituitary": 400
+        },
+        "train": {
+          "glioma": 1120,
+          "meningioma": 1120,
+          "notumor": 1120,
+          "pituitary": 1120
+        },
+        "val": {
+          "glioma": 280,
+          "meningioma": 280,
+          "notumor": 280,
+          "pituitary": 280
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 227,
+      "near_duplicate_groups_crossing_splits": 1137,
+      "leak_groups_crossing_splits": 428
+    },
+    {
+      "file": "K-A_seed1.csv",
+      "protocol": "K-A",
+      "n": 7200,
+      "per_split": {
+        "train": 4480,
+        "test": 1600,
+        "val": 1120
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 400,
+          "meningioma": 400,
+          "notumor": 400,
+          "pituitary": 400
+        },
+        "train": {
+          "glioma": 1120,
+          "meningioma": 1120,
+          "notumor": 1120,
+          "pituitary": 1120
+        },
+        "val": {
+          "glioma": 280,
+          "meningioma": 280,
+          "notumor": 280,
+          "pituitary": 280
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 226,
+      "near_duplicate_groups_crossing_splits": 1157,
+      "leak_groups_crossing_splits": 436
+    },
+    {
+      "file": "K-A_seed2.csv",
+      "protocol": "K-A",
+      "n": 7200,
+      "per_split": {
+        "train": 4480,
+        "test": 1600,
+        "val": 1120
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 400,
+          "meningioma": 400,
+          "notumor": 400,
+          "pituitary": 400
+        },
+        "train": {
+          "glioma": 1120,
+          "meningioma": 1120,
+          "notumor": 1120,
+          "pituitary": 1120
+        },
+        "val": {
+          "glioma": 280,
+          "meningioma": 280,
+          "notumor": 280,
+          "pituitary": 280
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 221,
+      "near_duplicate_groups_crossing_splits": 1119,
+      "leak_groups_crossing_splits": 430
+    },
+    {
+      "file": "K-B_seed0.csv",
+      "protocol": "K-B",
+      "n": 7200,
+      "per_split": {
+        "train": 4608,
+        "test": 1440,
+        "val": 1152
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 360,
+          "meningioma": 360,
+          "notumor": 360,
+          "pituitary": 360
+        },
+        "train": {
+          "glioma": 1152,
+          "meningioma": 1152,
+          "notumor": 1152,
+          "pituitary": 1152
+        },
+        "val": {
+          "glioma": 288,
+          "meningioma": 288,
+          "notumor": 288,
+          "pituitary": 288
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 213,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 213
+    },
+    {
+      "file": "K-B_seed1.csv",
+      "protocol": "K-B",
+      "n": 7200,
+      "per_split": {
+        "train": 4608,
+        "test": 1440,
+        "val": 1152
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 360,
+          "meningioma": 360,
+          "notumor": 360,
+          "pituitary": 360
+        },
+        "train": {
+          "glioma": 1152,
+          "meningioma": 1152,
+          "notumor": 1152,
+          "pituitary": 1152
+        },
+        "val": {
+          "glioma": 288,
+          "meningioma": 288,
+          "notumor": 288,
+          "pituitary": 288
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 215,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 215
+    },
+    {
+      "file": "K-B_seed2.csv",
+      "protocol": "K-B",
+      "n": 7200,
+      "per_split": {
+        "train": 4608,
+        "test": 1440,
+        "val": 1152
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 360,
+          "meningioma": 360,
+          "notumor": 360,
+          "pituitary": 360
+        },
+        "train": {
+          "glioma": 1152,
+          "meningioma": 1152,
+          "notumor": 1152,
+          "pituitary": 1152
+        },
+        "val": {
+          "glioma": 288,
+          "meningioma": 288,
+          "notumor": 288,
+          "pituitary": 288
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 214,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 214
+    },
+    {
+      "file": "K-C_seed0.csv",
+      "protocol": "K-C",
+      "n": 7200,
+      "per_split": {
+        "train": 4608,
+        "test": 1440,
+        "val": 1152
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 360,
+          "meningioma": 360,
+          "notumor": 360,
+          "pituitary": 360
+        },
+        "train": {
+          "glioma": 1152,
+          "meningioma": 1152,
+          "notumor": 1152,
+          "pituitary": 1152
+        },
+        "val": {
+          "glioma": 288,
+          "meningioma": 288,
+          "notumor": 288,
+          "pituitary": 288
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    },
+    {
+      "file": "K-C_seed1.csv",
+      "protocol": "K-C",
+      "n": 7200,
+      "per_split": {
+        "train": 4608,
+        "test": 1440,
+        "val": 1152
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 360,
+          "meningioma": 360,
+          "notumor": 360,
+          "pituitary": 360
+        },
+        "train": {
+          "glioma": 1152,
+          "meningioma": 1152,
+          "notumor": 1152,
+          "pituitary": 1152
+        },
+        "val": {
+          "glioma": 288,
+          "meningioma": 288,
+          "notumor": 288,
+          "pituitary": 288
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    },
+    {
+      "file": "K-C_seed2.csv",
+      "protocol": "K-C",
+      "n": 7200,
+      "per_split": {
+        "train": 4608,
+        "test": 1440,
+        "val": 1152
+      },
+      "per_split_class": {
+        "test": {
+          "glioma": 360,
+          "meningioma": 360,
+          "notumor": 360,
+          "pituitary": 360
+        },
+        "train": {
+          "glioma": 1152,
+          "meningioma": 1152,
+          "notumor": 1152,
+          "pituitary": 1152
+        },
+        "val": {
+          "glioma": 288,
+          "meningioma": 288,
+          "notumor": 288,
+          "pituitary": 288
+        }
+      },
+      "patients_crossing_splits": 0,
+      "linked_patients_crossing_splits": 0,
+      "near_duplicate_groups_crossing_splits": 0,
+      "leak_groups_crossing_splits": 0
+    }
+  ],
+  "figures": [
+    "class_distribution.png",
+    "figshare_samples.png",
+    "preprocessing_examples.png"
+  ]
+}

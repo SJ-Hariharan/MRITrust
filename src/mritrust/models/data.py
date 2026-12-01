@@ -28,6 +28,14 @@ def train_transform(size: int = 224) -> T.Compose:
     ])
 
 
+def gray_resized(im, size: int) -> np.ndarray:
+    """Canonical first preprocessing step, shared by the training cache and live inference:
+    PIL grayscale conversion, then a bilinear (non-aspect-preserving) resize to ``size`` x ``size``."""
+    from PIL import Image
+
+    return np.asarray(im.convert("L").resize((size, size), Image.Resampling.BILINEAR), dtype=np.uint8)
+
+
 def to_tensor_3ch(gray_u8: np.ndarray) -> torch.Tensor:
     """HxW uint8 -> 3xHxW float in [0,1] (gray replicated)."""
     t = torch.from_numpy(np.array(gray_u8, dtype=np.uint8, copy=True)).float().div_(255.0)

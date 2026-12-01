@@ -1,0 +1,62 @@
+{
+  "run": "F-P__efficientnet_b0_ft__s0",
+  "images": "F-P seed-0 validation split (not the test split)",
+  "n_images": 492,
+  "class_contrast_spearman": {
+    "n": 492,
+    "mean": -0.3062,
+    "median": -0.3114
+  },
+  "class_contrast_by_correct": {
+    "False": -0.3339,
+    "True": -0.3056
+  },
+  "perturbation": {
+    "noise": {
+      "spearman": {
+        "n": 492,
+        "mean": 0.8422,
+        "median": 0.9008
+      },
+      "prediction_flip_rate": 0.1077
+    },
+    "brightness": {
+      "spearman": {
+        "n": 492,
+        "mean": 0.9976,
+        "median": 0.9986
+      },
+      "prediction_flip_rate": 0.0041
+    },
+    "translate": {
+      "spearman": {
+        "n": 492,
+        "mean": 0.9584,
+        "median": 0.9666
+      },
+      "prediction_flip_rate": 0.0081
+    }
+  },
+  "border": {
+    "energy": {
+      "n": 492,
+      "mean": 0.0493,
+      "median": 0.0285
+    },
+    "area": 0.3543,
+    "images_with_majority_energy_in_border": 0
+  },
+  "background": {
+    "energy": {
+      "n": 492,
+      "mean": 0.068,
+      "median": 0.0622
+    },
+    "area": {
+      "n": 492,
+      "mean": 0.4326,
+      "median": 0.4473
+    },
+    "images_with_majority_energy_on_background": 0
+  }
+}

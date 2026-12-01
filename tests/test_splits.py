@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from mritrust.data.split import three_way, PROTOCOLS
+from mritrust.data.split import three_way
 from conftest import needs_manifests
 
 
