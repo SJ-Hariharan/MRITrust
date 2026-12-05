@@ -40,4 +40,3 @@ With the deployed abstention rule (temperature 1.500, threshold 0.889 on calibra
 Differences across tertiles are descriptive: with ~30 errors, none of these comparisons is powered for a test.
 
 ![Most confident errors](misclassified_examples.png)
-

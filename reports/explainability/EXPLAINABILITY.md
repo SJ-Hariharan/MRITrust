@@ -60,4 +60,3 @@ Energy in mask above the centre prior means the maps concentrate on the annotate
 - Grad-CAM at the last EfficientNet stage is a 7x7 map upsampled to 224x224: it cannot outline anything small.
 - Context around a tumour (oedema, mass effect, location such as the sella) can be equally discriminative; a map on the tumour does not prove the tumour itself drove the decision, and a map beside it does not prove a shortcut.
 - The checks above use validation images from the same source; behaviour on other scanners is untested.
-

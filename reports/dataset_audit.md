@@ -86,4 +86,3 @@ Non-zero crossings are expected for the deliberately leaky or partial protocols:
 - No demographic, scanner or acquisition metadata: subgroup analysis is impossible.
 - Labels are as published; 13 Kaggle labels contradict the linked Figshare label, and Figshare labels were not re-reviewed.
 - An independent external cohort was searched for; the one candidate (BDNeuro-MRI v9, 5941 images) had 5208 images (87.7%) duplicating Kaggle v2 or Figshare and was withdrawn as an external test (docs/EXTERNAL_BDNEURO.md).
-

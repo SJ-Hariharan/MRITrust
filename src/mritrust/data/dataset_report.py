@@ -254,7 +254,7 @@ def write_markdown(r: dict, a: dict, path: Path) -> None:
           f"- Labels are as published; {a['linkage']['label_mismatch_kaggle_vs_figshare']} Kaggle labels contradict the linked "
           "Figshare label, and Figshare labels were not re-reviewed.",
           _bdx_line(), ""]
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L).rstrip("\n") + "\n")
 
 
 def _bdx_line() -> str:

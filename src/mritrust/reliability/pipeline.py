@@ -297,7 +297,7 @@ def write_markdown(r: dict, rd: Path) -> None:
     for k, m in r["deployed_decisions"].items():
         L.append(f"| {k} | {m['n']} | {m['ood_flagged']:.3f} | {m['abstained_low_confidence']:.3f} | {m['would_show_a_class']:.3f} | {m['predicted_class_counts']} |")
     L += ["", "## Pre-declared choices", "", r["notes"], ""]
-    (rd / "RELIABILITY.md").write_text("\n".join(L) + "\n")
+    (rd / "RELIABILITY.md").write_text("\n".join(L).rstrip("\n") + "\n")
 
 
 def main(argv=None):

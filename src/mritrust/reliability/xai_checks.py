@@ -182,7 +182,7 @@ def write_markdown(s: dict, out: Path) -> None:
           "- Context around a tumour (oedema, mass effect, location such as the sella) can be equally discriminative; "
           "a map on the tumour does not prove the tumour itself drove the decision, and a map beside it does not prove a shortcut.",
           "- The checks above use validation images from the same source; behaviour on other scanners is untested.", ""]
-    (out / "EXPLAINABILITY.md").write_text("\n".join(L) + "\n")
+    (out / "EXPLAINABILITY.md").write_text("\n".join(L).rstrip("\n") + "\n")
 
 
 def _sanity_lines(p: Path, run: str) -> list[str]:

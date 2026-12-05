@@ -193,7 +193,7 @@ def write_markdown(r: dict, out: Path) -> None:
     L += ["", "Differences across tertiles are descriptive: with ~30 errors, none of these comparisons is powered for a test.", ""]
     if r.get("figure"):
         L += [f"![Most confident errors]({r['figure']})", ""]
-    (out / "ERROR_ANALYSIS.md").write_text("\n".join(L) + "\n")
+    (out / "ERROR_ANALYSIS.md").write_text("\n".join(L).rstrip("\n") + "\n")
 
 
 def main(argv=None):

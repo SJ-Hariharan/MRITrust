@@ -88,4 +88,3 @@ split or on any OOD set):
     - synthetic corruptions of the F-P test images: intensity inversion, heavy Gaussian noise
       (sigma = 0.25 on a [0, 1] scale), and pure uniform noise images.
   Images are used for local evaluation only; only aggregate numbers are committed.
-

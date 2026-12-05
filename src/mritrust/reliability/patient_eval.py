@@ -292,7 +292,7 @@ def write_markdown(r: dict, path: Path) -> None:
       "F-X: source-shift stress test; labels are unverified and this is not independent evidence.", "",
       "Kaggle no-tumour: out-of-scope inputs; the model has no no-tumour class. These images are of Br35H/SARTAJ origin.", "",
       "BDNeuro v9 was withdrawn as independent evidence after the overlap audit.", ""]
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines).rstrip("\n") + "\n")
 
 
 def run(run_name: str | None = None, repetitions: int = 2000, seed: int = 0) -> dict:
@@ -308,4 +308,3 @@ def run(run_name: str | None = None, repetitions: int = 2000, seed: int = 0) -> 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(); ap.add_argument("--run"); ap.add_argument("--bootstrap", type=int, default=2000); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv); run(a.run, a.bootstrap, a.seed)
-
