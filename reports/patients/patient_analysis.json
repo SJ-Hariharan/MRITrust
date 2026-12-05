@@ -1,0 +1,495 @@
+{
+  "run": "F-P__efficientnet_b0_ft__s0",
+  "classes": [
+    "glioma",
+    "meningioma",
+    "pituitary"
+  ],
+  "n": 614,
+  "test_patients": 46,
+  "provenance": {
+    "inputs": {
+      "artifacts/model_manifest.json": {
+        "path": "artifacts/model_manifest.json",
+        "sha256": "a13056ab9c778171680c5e2722fe309afa5be26acab12cb0ce27d96997947d81"
+      },
+      "data/manifests/splits/F-P_seed0.csv": {
+        "path": "data/manifests/splits/F-P_seed0.csv",
+        "sha256": "dbfa3bfa8e860797505d68492bc8d43457cdc430b641d7c00a6e29c5bca737c3"
+      },
+      "data/manifests/images.csv": {
+        "path": "data/manifests/images.csv",
+        "sha256": "c9d8ef29abeadc3693626c7230df519b48ffc93ee1129564c4bc9772d3eb2c22"
+      },
+      "runs/F-P__efficientnet_b0_ft__s0/predictions_test.csv": {
+        "path": "runs/F-P__efficientnet_b0_ft__s0/predictions_test.csv",
+        "sha256": "ab298b7083016207314e6a6d6d73e975f52428fab74708c4440aab4eace00d09"
+      },
+      "runs/F-P__efficientnet_b0_ft__s0/predictions_F-X.csv": {
+        "path": "runs/F-P__efficientnet_b0_ft__s0/predictions_F-X.csv",
+        "sha256": "f1115da95a72a07ec1b326e94998c4035d3e9edc41b75048c0d231a7477efb4a"
+      },
+      "runs/F-P__efficientnet_b0_ft__s0/reliability_scores.npz": {
+        "path": "runs/F-P__efficientnet_b0_ft__s0/reliability_scores.npz",
+        "sha256": "de38b8dab69cd1216f9c412da470a14621f2b094c9338384a6887214429fd2cc"
+      },
+      "data/manifests/splits/F-X_seed0.csv": {
+        "path": "data/manifests/splits/F-X_seed0.csv",
+        "sha256": "01c8981daa3e17fd61330e80bb2da79200a773295502f12bc1214c3c80024ba7"
+      },
+      "reports/errors/error_analysis.json": {
+        "path": "reports/errors/error_analysis.json",
+        "sha256": "e0d128c38144d50ac4179f584ebf5436ce0c913e914e73787441909a16632b22"
+      },
+      "reports/reliability/reliability.json": {
+        "path": "reports/reliability/reliability.json",
+        "sha256": "a0af555983e3b608b5ac3f91dbbb120587949cbd581d5d91ffa5068d03ca648c"
+      }
+    },
+    "manifest": {
+      "path": "artifacts/model_manifest.json",
+      "temperature": 1.499596494400413,
+      "tau": 0.8892666697502136,
+      "ood_threshold": 3390.335020467116,
+      "checkpoint_sha256": "e8939423eb8117aea4362e3f66b13075cb5ab5469fbd8ffe523b057d604f1369",
+      "split_sha256": "dbfa3bfa8e860797505d68492bc8d43457cdc430b641d7c00a6e29c5bca737c3"
+    },
+    "msp_reconstruction": {
+      "test_max_abs_difference": 3.25159576586298e-06,
+      "fx_max_abs_difference": 3.496296191340953e-06,
+      "tolerance": 0.001,
+      "tolerance_reason": "float32 storage of raw probabilities",
+      "test_changed_decisions_at_tau": 0,
+      "fx_changed_decisions_at_tau": 0,
+      "decisions_use_npz_values": false
+    },
+    "generated_at": "2026-12-05T04:52:47+00:00",
+    "command": "mritrust patient-eval --bootstrap 2000 --seed 0",
+    "git_head_at_generation": "fd3401dd80409ee2b4d0cf4367383fbb3eee49e6",
+    "model_selection_note": "The selection rule (mean validation macro-F1) was implemented after candidate test results were already public; T, tau and the OOD threshold were fitted on validation only and are read here, not refitted."
+  },
+  "errors": {
+    "meningioma_to_glioma_slices": 22,
+    "meningioma_patients": 16,
+    "total_test_patients": 46,
+    "test_meningioma_patients": 16,
+    "affected_patient_concentration": {
+      "affected_patients": 7,
+      "slice_counts_desc": [
+        10,
+        4,
+        3,
+        2,
+        1,
+        1,
+        1
+      ],
+      "slice_count_histogram": {
+        "1": 3,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "10": 1
+      },
+      "fractions_desc": [
+        0.8333333333333334,
+        0.8,
+        0.75,
+        0.4,
+        0.14285714285714285,
+        0.125,
+        0.06666666666666667
+      ]
+    },
+    "all_errors": 30,
+    "all_error_concentration": {
+      "affected_patients": 11,
+      "slice_counts_desc": [
+        10,
+        5,
+        4,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "slice_count_histogram": {
+        "1": 6,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "10": 1
+      },
+      "fractions_desc": [
+        0.8333333333333334,
+        0.8,
+        0.75,
+        0.4,
+        0.3333333333333333,
+        0.2,
+        0.14285714285714285,
+        0.125,
+        0.1111111111111111,
+        0.06666666666666667,
+        0.06666666666666667
+      ]
+    },
+    "meningioma_to_glioma_under_combined_rule": {
+      "withheld": 9,
+      "still_reported_as_glioma": 13,
+      "affected_patients_with_a_reported_error": 3
+    },
+    "all_errors_still_reported_under_combined_rule": 15
+  },
+  "policy": {
+    "test": {
+      "confidence_only": {
+        "n": 614,
+        "shown": 575,
+        "coverage": 0.9364820846905537,
+        "accepted_accuracy": 0.9739130434782609
+      },
+      "ood_only": {
+        "n": 614,
+        "shown": 583,
+        "coverage": 0.9495114006514658,
+        "accepted_accuracy": 0.9571183533447685
+      },
+      "combined": {
+        "n": 614,
+        "shown": 552,
+        "coverage": 0.8990228013029316,
+        "accepted_accuracy": 0.9728260869565217
+      },
+      "rejections": {
+        "low_confidence_not_ood": 31,
+        "ood_not_low_confidence": 23,
+        "both": 8,
+        "combined": 62
+      },
+      "per_class": {
+        "glioma": {
+          "confidence_only": {
+            "n": 286,
+            "shown": 275,
+            "coverage": 0.9615384615384616,
+            "accepted_accuracy": 1.0
+          },
+          "ood_only": {
+            "n": 286,
+            "shown": 282,
+            "coverage": 0.986013986013986,
+            "accepted_accuracy": 1.0
+          },
+          "combined": {
+            "n": 286,
+            "shown": 273,
+            "coverage": 0.9545454545454546,
+            "accepted_accuracy": 1.0
+          },
+          "rejections": {
+            "low_confidence_not_ood": 9,
+            "ood_not_low_confidence": 2,
+            "both": 2,
+            "combined": 13
+          }
+        },
+        "meningioma": {
+          "confidence_only": {
+            "n": 141,
+            "shown": 125,
+            "coverage": 0.8865248226950354,
+            "accepted_accuracy": 0.888
+          },
+          "ood_only": {
+            "n": 141,
+            "shown": 123,
+            "coverage": 0.8723404255319149,
+            "accepted_accuracy": 0.8373983739837398
+          },
+          "combined": {
+            "n": 141,
+            "shown": 111,
+            "coverage": 0.7872340425531915,
+            "accepted_accuracy": 0.8738738738738738
+          },
+          "rejections": {
+            "low_confidence_not_ood": 12,
+            "ood_not_low_confidence": 14,
+            "both": 4,
+            "combined": 30
+          }
+        },
+        "pituitary": {
+          "confidence_only": {
+            "n": 187,
+            "shown": 175,
+            "coverage": 0.9358288770053476,
+            "accepted_accuracy": 0.9942857142857143
+          },
+          "ood_only": {
+            "n": 187,
+            "shown": 178,
+            "coverage": 0.9518716577540107,
+            "accepted_accuracy": 0.9719101123595506
+          },
+          "combined": {
+            "n": 187,
+            "shown": 168,
+            "coverage": 0.8983957219251337,
+            "accepted_accuracy": 0.9940476190476191
+          },
+          "rejections": {
+            "low_confidence_not_ood": 10,
+            "ood_not_low_confidence": 7,
+            "both": 2,
+            "combined": 19
+          }
+        }
+      },
+      "accuracy_label_status": "verified split labels"
+    },
+    "fx_source_shift": {
+      "confidence_only": {
+        "n": 394,
+        "shown": 279,
+        "coverage": 0.7081218274111675,
+        "accepted_accuracy": 0.8673835125448028
+      },
+      "ood_only": {
+        "n": 394,
+        "shown": 247,
+        "coverage": 0.6269035532994924,
+        "accepted_accuracy": 0.8299595141700404
+      },
+      "combined": {
+        "n": 394,
+        "shown": 187,
+        "coverage": 0.4746192893401015,
+        "accepted_accuracy": 0.9251336898395722
+      },
+      "rejections": {
+        "low_confidence_not_ood": 60,
+        "ood_not_low_confidence": 92,
+        "both": 55,
+        "combined": 207
+      },
+      "per_class": {
+        "glioma": {
+          "confidence_only": {
+            "n": 64,
+            "shown": 33,
+            "coverage": 0.515625,
+            "accepted_accuracy": 0.42424242424242425
+          },
+          "ood_only": {
+            "n": 64,
+            "shown": 39,
+            "coverage": 0.609375,
+            "accepted_accuracy": 0.5384615384615384
+          },
+          "combined": {
+            "n": 64,
+            "shown": 19,
+            "coverage": 0.296875,
+            "accepted_accuracy": 0.6842105263157895
+          },
+          "rejections": {
+            "low_confidence_not_ood": 20,
+            "ood_not_low_confidence": 14,
+            "both": 11,
+            "combined": 45
+          }
+        },
+        "meningioma": {
+          "confidence_only": {
+            "n": 303,
+            "shown": 226,
+            "coverage": 0.7458745874587459,
+            "accepted_accuracy": 0.9203539823008849
+          },
+          "ood_only": {
+            "n": 303,
+            "shown": 193,
+            "coverage": 0.636963696369637,
+            "accepted_accuracy": 0.8860103626943006
+          },
+          "combined": {
+            "n": 303,
+            "shown": 158,
+            "coverage": 0.5214521452145214,
+            "accepted_accuracy": 0.9493670886075949
+          },
+          "rejections": {
+            "low_confidence_not_ood": 35,
+            "ood_not_low_confidence": 68,
+            "both": 42,
+            "combined": 145
+          }
+        },
+        "pituitary": {
+          "confidence_only": {
+            "n": 27,
+            "shown": 20,
+            "coverage": 0.7407407407407407,
+            "accepted_accuracy": 1.0
+          },
+          "ood_only": {
+            "n": 27,
+            "shown": 15,
+            "coverage": 0.5555555555555556,
+            "accepted_accuracy": 0.8666666666666667
+          },
+          "combined": {
+            "n": 27,
+            "shown": 10,
+            "coverage": 0.37037037037037035,
+            "accepted_accuracy": 1.0
+          },
+          "rejections": {
+            "low_confidence_not_ood": 5,
+            "ood_not_low_confidence": 10,
+            "both": 2,
+            "combined": 17
+          }
+        }
+      },
+      "accuracy_label_status": "against unverified labels"
+    },
+    "kaggle_no_tumour": {
+      "n": 1800,
+      "coverage": {
+        "confidence_only": 0.39555555555555555,
+        "ood_only": 0.3194444444444444,
+        "combined": 0.19944444444444445
+      },
+      "predicted_class_counts_among_shown": null,
+      "predicted_class_counts_all": {
+        "glioma": 804,
+        "pituitary": 706,
+        "meningioma": 290
+      },
+      "predicted_class_counts_limitation": "Per-slice predictions were not persisted; checkpoint evaluation is outside this analysis.",
+      "shown_class_counts_available": false
+    },
+    "matches_recorded": {
+      "test (in-distribution)": {
+        "would_show_a_class": {
+          "computed": 0.8990228013029316,
+          "recorded": 0.8990228013029316,
+          "matches": true
+        },
+        "ood_flagged": {
+          "computed": 0.050488599348534204,
+          "recorded": 0.050488599348534204,
+          "matches": true
+        },
+        "abstained_low_confidence": {
+          "computed": 0.06351791530944625,
+          "recorded": 0.06351791530944625,
+          "matches": true
+        }
+      },
+      "kaggle_no_tumour": {
+        "would_show_a_class": {
+          "computed": 0.19944444444444445,
+          "recorded": 0.19944444444444445,
+          "matches": true
+        },
+        "ood_flagged": {
+          "computed": 0.6805555555555556,
+          "recorded": 0.6805555555555556,
+          "matches": true
+        },
+        "abstained_low_confidence": {
+          "computed": 0.6044444444444445,
+          "recorded": 0.6044444444444445,
+          "matches": true
+        }
+      },
+      "fx_source_shift": {
+        "would_show_a_class": {
+          "computed": 0.4746192893401015,
+          "recorded": 0.4746192893401015,
+          "matches": true
+        },
+        "ood_flagged": {
+          "computed": 0.3730964467005076,
+          "recorded": 0.3730964467005076,
+          "matches": true
+        },
+        "abstained_low_confidence": {
+          "computed": 0.2918781725888325,
+          "recorded": 0.2918781725888325,
+          "matches": true
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "patients_resampled": true,
+    "patients": 46,
+    "repetitions": 2000,
+    "seed": 0,
+    "confidence_intervals_95_percentile": {
+      "confidence_only_coverage": {
+        "lower": 0.9038141867793519,
+        "upper": 0.9642907873376624
+      },
+      "confidence_only_accepted_accuracy": {
+        "lower": 0.9391588200952068,
+        "upper": 0.996610312885371
+      },
+      "ood_only_coverage": {
+        "lower": 0.9208849256661418,
+        "upper": 0.9735729975418015
+      },
+      "ood_only_accepted_accuracy": {
+        "lower": 0.9090636363636363,
+        "upper": 0.9911983393354875
+      },
+      "combined_coverage": {
+        "lower": 0.8598122219539952,
+        "upper": 0.9353734125629192
+      },
+      "combined_accepted_accuracy": {
+        "lower": 0.9363434246152169,
+        "upper": 0.9964915347810085
+      },
+      "full_coverage_accuracy": {
+        "lower": 0.9046775232600566,
+        "upper": 0.9843225279533829
+      }
+    },
+    "other_sets": "F-X and no-tumour were not bootstrapped by patient because patient ids are unavailable."
+  },
+  "patient_level": {
+    "rule": "mean slice probability, fixed before computing; no alternative tried",
+    "descriptive_no_abstention": true,
+    "n_patients": 46,
+    "accuracy": 0.9347826086956522,
+    "confusion_counts": {
+      "glioma": {
+        "glioma": 18,
+        "meningioma": 0,
+        "pituitary": 0
+      },
+      "meningioma": {
+        "glioma": 3,
+        "meningioma": 13,
+        "pituitary": 0
+      },
+      "pituitary": {
+        "glioma": 0,
+        "meningioma": 0,
+        "pituitary": 12
+      }
+    },
+    "errors": 3
+  }
+}

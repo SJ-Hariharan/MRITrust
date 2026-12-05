@@ -108,6 +108,7 @@ REPORTS = {
     "selection": ("selection", "model_selection.json", "mritrust select"),
     "reliability": ("reliability", "reliability.json", "mritrust reliability"),
     "errors": ("errors", "error_analysis.json", "mritrust errors"),
+    "patients": ("patients", "patient_analysis.json", "mritrust patient-eval"),
     "explainability": ("explainability", "xai_checks_summary.json", "mritrust xai-checks"),
     "dataset": ("dataset", "dataset_report.json", "mritrust dataset-report"),
     "training": ("training", "training_curves.json", "mritrust curves"),

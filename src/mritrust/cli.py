@@ -15,6 +15,7 @@ Typical order:
   mritrust select       # final-model selection on VALIDATION metrics (reports/selection/)
   mritrust reliability  # temperature scaling, abstention, OOD evaluation, artifacts/model_manifest.json
   mritrust errors       # error analysis of the selected model on its test split (reports/errors/)
+  mritrust patient-eval # patient-clustered evaluation of deployed decisions (reports/patients/)
   mritrust xai-checks   # Grad-CAM perturbation / class-contrast / border checks (reports/explainability/)
   mritrust dataset-report   # reports/dataset_audit.md + figures (data quality, composition, splits)
   mritrust curves       # reports/training/training_curves.json (from runs/*/history.csv)
@@ -91,6 +92,9 @@ def _dispatch(cmd: str, rest: list[str]) -> None:
         f(rest)
     elif cmd == "errors":
         from mritrust.reliability.errors import main as f
+        f(rest)
+    elif cmd == "patient-eval":
+        from mritrust.reliability.patient_eval import main as f
         f(rest)
     elif cmd == "xai-checks":
         from mritrust.reliability.xai_checks import main as f
