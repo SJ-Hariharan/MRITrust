@@ -93,9 +93,16 @@ From `reports/selection/`, `reports/reliability/`, `reports/errors/` and `report
   5 % of in-distribution test slices, 68 % of tumour-free Kaggle slices, 37 % of other-source tumour slices and all
   noise images. **About 20 % of tumour-free slices still receive a tumour-type label** after both checks, which is why
   no output is ever a diagnosis ([RELIABILITY.md](reports/reliability/RELIABILITY.md)).
-- **Errors.** 30 of 614 test slices; 22 are meningioma called glioma; 3 patients hold 63 % of the errors. The
-  abstention rule withholds about half of the errors; the rest are confident errors that are still shown
-  ([ERROR_ANALYSIS.md](reports/errors/ERROR_ANALYSIS.md) gives the exact counts).
+- **Errors.** 30 of 614 test slices (46 patients); 22 are meningioma called glioma, and those 22 come from **7 of
+  the 16 test meningioma patients** (10, 4, 3, 2, 1, 1 and 1 slices); 3 patients hold 63 % of all errors. The
+  combined rules withhold 15 of the 30 errors (9 of the 22 meningioma→glioma slices); 13 meningioma slices from 3
+  patients are still reported as glioma. Patient-level accuracy under the pre-registered mean-probability rule:
+  43/46 ([ERROR_ANALYSIS.md](reports/errors/ERROR_ANALYSIS.md), [PATIENT_ANALYSIS.md](reports/patients/PATIENT_ANALYSIS.md)).
+- **Deployed policy, reconstructed from saved scores** (`mritrust patient-eval`; thresholds frozen, nothing refitted).
+  F-P test (internal, same source as training): a class is reported for 89.9 % of slices (patient-resampled 95 % CI
+  86.0–93.5 %), accuracy 0.973 on those (0.936–0.996); confidence alone 93.6 %, OOD alone 95.0 %. Out of scope:
+  tumour-free Kaggle slices, which the model has no class for, still get a class **19.9 %** of the time; the F-X
+  source-shift slices (unverified labels) 47.5 %.
 - **Grad-CAM and robustness.** Maps are destroyed by weight randomisation, differ between classes (mean
   class-map correlation -0.31) and put 5% of their energy in the image border band (35% of
   the area). Mild Gaussian noise (σ = 2 %) flips 10.8% of validation predictions: the model is brittle to
@@ -114,12 +121,14 @@ From `reports/selection/`, `reports/reliability/`, `reports/errors/` and `report
 | Metrics: slice + patient level, class-wise sens/spec/PPV/NPV/AUC/AP, calibration, cluster-bootstrap CIs | `evaluation/metrics.py`, `evaluation/reports.py` | tested |
 | Grad-CAM vs masks (centre-prior baseline) + randomisation sanity checks | `evaluation/gradcam_eval.py`, `evaluation/sanity_checks.py` | run, tested |
 | Integrity verification (split checksums, runs ↔ committed splits) | `verify.py` | run in CI |
-| Local web app: precomputed evaluation/audit views (no weights needed); upload → live inference → probabilities + Grad-CAM (needs a checkpoint) | `api/` | tested; binds to 127.0.0.1; uploads never stored |
+| Local web app: precomputed evaluation/audit/dashboard views (no weights needed); upload → live inference → decision + scores, Grad-CAM on request (needs a checkpoint) | `api/` | tested; binds to 127.0.0.1; uploads never stored |
 | Environment report: committed artefacts, package pins, local data/checkpoint, what can run | `doctor.py` (`mritrust doctor`) | tested, run in CI |
 | Consolidated dataset audit (composition, decode check, quality, duplicates, split leakage checks) | `data/dataset_report.py`, [reports/dataset_audit.md](reports/dataset_audit.md) | run, tested |
 | Validation-only model selection; temperature scaling; abstention; OOD (MSP, entropy, energy, Mahalanobis) | `reliability/`, `reports/selection/`, `reports/reliability/` | run, tested |
 | Model manifest (versions, hashes, preprocessing, calibration and OOD parameters) loaded by the app | [`artifacts/model_manifest.json`](artifacts/model_manifest.json) | run, tested (hash-checked at load) |
 | Error analysis; Grad-CAM class-contrast, perturbation and border/background checks | `reliability/errors.py`, `reliability/xai_checks.py` | run |
+| Patient-clustered analysis of the deployed decisions (error concentration, coverage by rule and class, patient bootstrap) from saved predictions, inputs hash-identified | `reliability/patient_eval.py`, [reports/patients/](reports/patients/PATIENT_ANALYSIS.md) | run, tested |
+| App inference path parity with the saved evaluation outputs (all 614 test slices) | `scripts/check_inference_parity.py` | run locally (needs the checkpoint) |
 | Frontend unit tests (Node built-in runner) and ruff lint in CI | `tests/frontend/`, `.github/workflows/ci.yml` | run in CI |
 
 ## Quick start (macOS / Linux, Python 3.12)
@@ -154,14 +163,35 @@ The app has two kinds of view, and each is labelled in the UI:
 - **Precomputed** (works on a fresh clone): the *Evaluation* and *Dataset audit* tabs read the committed
   `reports/results/summary.json` and `reports/audit/audit_summary.json` as stored. No weights, images or
   downloads are needed.
-- **Live inference** (needs a checkpoint): the *Analyze* tab runs the checkpoint named in
-  `artifacts/model_manifest.json` (`runs/F-P__efficientnet_b0_ft__s0/best.pt`, ≈16 MB, not in git; see below to
-  train it), or `MRITRUST_CHECKPOINT` pointing at one. Each result is one of three outcomes: a reported tumour
-  type, *withheld* (calibrated confidence below the validated threshold) or *outside the operating conditions*
-  (OOD flag), with calibrated and raw scores, input checks and Grad-CAM for any class. Calibration and the OOD
-  check apply only when the checkpoint's SHA-256 matches the manifest; a retrained checkpoint needs
-  `mritrust reliability` first. Without a checkpoint the app says that live inference is off and points to the
-  precomputed views (Overview, Dashboard, Evaluation, Dataset audit, Methodology). It never falls back to a fake model.
+- **Live inference** (needs authorised local artefacts, not in git): the *Analyze* tab runs the checkpoint named
+  in `artifacts/model_manifest.json`, or `MRITRUST_CHECKPOINT` pointing at one. Each result is one of **four
+  outcomes**: a reported tumour type; *withheld, low confidence* (calibrated confidence below the validated
+  threshold); *withheld, outside the operating conditions* (OOD flag); or *withheld, reliability checks
+  unavailable* (no manifest, checkpoint or statistics checksum mismatch, or invalid parameters; there is no
+  fallback threshold). Scores and input checks are always shown; Grad-CAM is computed only when you press
+  *Compute Grad-CAM* or pick a class (`explain=true` / `target_class` in the API). Without a checkpoint the
+  app says that live inference is off and points to the precomputed views (Overview, Dashboard, Evaluation,
+  Dataset audit, Methodology). It never falls back to a fake model.
+
+  A reported class is not a tumour finding. The task is three tumour types on single curated 2-D T1-CE slices that
+  contain a tumour; there is no "no tumour" class, and some out-of-scope inputs still pass both checks (19.9 % of
+  tumour-free Kaggle slices, 47.5 % of other-source tumour slices).
+
+  Live inference needs exactly these files, checksum-matched to the manifest:
+
+  | file | SHA-256 (from `artifacts/model_manifest.json`) |
+  |---|---|
+  | `runs/F-P__efficientnet_b0_ft__s0/best.pt` (≈16 MB) | `checkpoint.sha256` (`e8939423…`) |
+  | `runs/F-P__efficientnet_b0_ft__s0/reliability_stats.npz` (≈13 MB) | `ood.stats_sha256` (`9eb4ad9a…`) |
+
+  ```bash
+  shasum -a 256 runs/F-P__efficientnet_b0_ft__s0/best.pt runs/F-P__efficientnet_b0_ft__s0/reliability_stats.npz
+  mritrust doctor && mritrust serve
+  curl -s http://127.0.0.1:8000/api/health | python -m json.tool   # reliability_state.code must be "applied"
+  ```
+  A checkpoint you retrain yourself does not match: run `mritrust reliability` for it first (this rewrites the
+  manifest). The Analyze tab's gallery and `scripts/check_inference_parity.py` additionally need the prepared
+  Figshare PNGs (`mritrust download && mritrust prepare`).
 
 Uploads are decoded in memory and discarded; nothing is written to disk or logged. Do not expose the
 app on a network: a hosted service would need separate privacy, security, clinical and regulatory review.
@@ -179,7 +209,8 @@ mritrust train --protocol F-P --model efficientnet_b0_ft --seed 0   # the app's 
 ./scripts/run_experiments.sh                                   # full 33-run matrix (hours; resumable)
 mritrust select           # reports/selection/ (validation metrics only)
 mritrust reliability      # reports/reliability/ + artifacts/model_manifest.json (~15 min on CPU)
-mritrust errors && mritrust xai-checks && mritrust curves && mritrust dataset-report
+mritrust errors && mritrust patient-eval && mritrust xai-checks && mritrust curves && mritrust dataset-report
+python scripts/check_inference_parity.py    # app inference path vs saved evaluation outputs (CPU, ~2 min)
 mritrust gradcam          # reports/gradcam/  (needs the seed-0 F-P checkpoints)
 mritrust sanity train-random-labels && mritrust sanity run    # reports/sanity/
 mritrust bdx download && mritrust bdx prepare && mritrust bdx audit   # BDNeuro-MRI audit (~112 MB)
@@ -213,7 +244,7 @@ configs/default.yaml        all tunables (fixed before any test evaluation; unch
 src/mritrust/data/          download, prepare, hashing, audit, split, cache
 src/mritrust/models/        architectures, data/transforms, train, predict
 src/mritrust/evaluation/    metrics, shortcut_analysis, explainability, gradcam_eval, sanity_checks, reports, curves
-src/mritrust/reliability/   calibration, ood, selection, pipeline (manifest), errors, xai_checks
+src/mritrust/reliability/   calibration, ood, selection, pipeline (manifest), errors, patient_eval, xai_checks
 artifacts/                  committed: model_manifest.json (the app's model: hashes, preprocessing, thresholds)
 src/mritrust/external/      BDNeuro-MRI (BD-X) audit and descriptive evaluation
 src/mritrust/api/           FastAPI app + static UI: views.js (tested renderers), pages.js, app.js (docs/API_CONTRACT.md)
@@ -230,9 +261,12 @@ tests/frontend/             Node unit tests for the UI renderers
 - [Architecture](docs/ARCHITECTURE.md) and [research references](docs/research_references.md) (sources behind each design decision)
 - [Dataset audit](reports/dataset_audit.md), [model selection](reports/selection/MODEL_SELECTION.md),
   [reliability](reports/reliability/RELIABILITY.md), [error analysis](reports/errors/ERROR_ANALYSIS.md),
+  [patient-level analysis](reports/patients/PATIENT_ANALYSIS.md),
   [explainability](reports/explainability/EXPLAINABILITY.md): generated reports
 - [Experiments](docs/EXPERIMENTS.md): results and their interpretation
 - [Limitations](docs/LIMITATIONS.md) and the [limitation register](docs/LIMITATION_REGISTER.md): read before quoting a number
+- [Independent evaluation protocol](docs/INDEPENDENT_EVALUATION_PROTOCOL.md): the frozen model and the acceptance criteria for an
+  external cohort (pending: no credible independent data are available)
 - [Methodology](docs/METHODOLOGY.md): every protocol, criterion, metric and design choice
 - [Dataset decision](docs/DATASET_DECISION.md): candidates, licences, what was verified
 - [BD-X protocol and audit](docs/EXTERNAL_BDNEURO.md)

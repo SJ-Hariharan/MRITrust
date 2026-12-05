@@ -51,8 +51,8 @@ mritrust serve            # http://127.0.0.1:8000, bound to localhost only
   in the official Kaggle split, Kaggle-to-Figshare provenance, and file-property shortcuts by class.
 - **Overview**, **Dashboard** and **Methodology** (labelled *Precomputed*): the landing page with measured
   headline numbers, then dataset statistics, model comparison and selection, training curves, test
-  performance, calibration, abstention, out-of-distribution behaviour, error analysis and explainability
-  checks, all drawn from committed report files; and the configuration actually used.
+  performance, calibration, abstention, out-of-distribution behaviour, error analysis, patient-level error concentration and
+  deployed-policy coverage by rule (no patient identifiers), and explainability checks, all drawn from committed report files; and the configuration actually used.
 - **Model card**: without a checkpoint, the stored metrics of the selected run, labelled as
   precomputed. The written card is [MODEL_CARD.md](MODEL_CARD.md).
 - **Analyze** explains that live inference is off and why. The app never substitutes a fake model.
@@ -65,8 +65,22 @@ Live inference needs the datasets (about 1.05 GB) and a trained checkpoint. Chec
 distributed. Follow "Reproduce everything" in the [README](../README.md), or train on a free GPU with
 [the notebook](../notebooks/train_colab.ipynb) and `mritrust import-runs`. With a checkpoint at
 `runs/F-P__efficientnet_b0_ft__s0/best.pt` (the run named in `artifacts/model_manifest.json`), the Analyze
-tab accepts an upload and shows the outcome (class reported, withheld for low confidence, or flagged as
-outside the operating conditions), calibrated and raw scores, input checks, the OOD score and Grad-CAM
-for any class, labelled **Live inference** with the checkpoint's SHA-256. A checkpoint you retrain yourself
-needs `mritrust reliability` before calibration and the OOD check apply to it. The model has no "no tumour" class:
+tab accepts an upload and shows the outcome (class reported; withheld for low confidence; withheld as
+outside the operating conditions; or withheld because the reliability checks are unavailable for the
+loaded checkpoint), calibrated and raw scores, input checks and the OOD score, labelled **Live
+inference** with the checkpoint's SHA-256. Grad-CAM is not computed by default: press **Compute
+Grad-CAM** (highest-scoring class) or pick a class in the selector.
+
+The reliability checks need `runs/F-P__efficientnet_b0_ft__s0/reliability_stats.npz` next to the
+checkpoint, and both files must match the SHA-256 values in the manifest:
+
+```bash
+shasum -a 256 runs/F-P__efficientnet_b0_ft__s0/best.pt runs/F-P__efficientnet_b0_ft__s0/reliability_stats.npz
+curl -s http://127.0.0.1:8000/api/health | python -m json.tool    # reliability_state.code: "applied"
+curl -s -F "file=@slice.png" "http://127.0.0.1:8000/api/predict?explain=true" | python -m json.tool
+```
+
+A checkpoint you retrain yourself does not match; it gets `reliability_unavailable` until you run
+`mritrust reliability` for it. To check that the app's prediction path reproduces the saved evaluation
+outputs: `python scripts/check_inference_parity.py` (needs the prepared Figshare PNGs). The model has no "no tumour" class:
 it names one of three tumour types for any input, including normal scans and non-MRI images.

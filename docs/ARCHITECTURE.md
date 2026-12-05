@@ -39,10 +39,14 @@ of the previous stage and writes a regenerable report; nothing depends on notebo
 
 1. `_decode_upload` — size/format/dimension limits from the header, decode, blank-image rejection.
 2. `preprocess` — the same function chain that built the training cache (`gray_resized`) plus the eval transform. `tests/test_reliability.py::test_inference_preprocessing_matches_training_cache_path` asserts tensor equality.
-3. `Predictor.predict` — Grad-CAM forward/backward; a forward hook on the final linear layer captures the embedding in the same pass; the logits are kept for calibration.
-4. `Reliability` — loaded once from the manifest; applies only if the checkpoint's SHA-256 matches and the statistics file's SHA-256 matches.
-5. `decide` — OOD flag → no class; calibrated confidence < τ → no class; else report the class.
-6. `_format` — JSON with decision, calibrated and raw probabilities, uncertainty, OOD, input checks, explanation, preprocessing and model identity.
+3. `Predictor.predict` — one forward pass under `torch.inference_mode`, no backpropagation. `ModelStages` (in `models/architectures.py`) splits the network into trunk → embedding → linear head without hooks; it reproduces `model(x)` bit for bit and its embedding is the one the Mahalanobis statistics were fitted on (`tests/test_models.py`). Runs in the API threadpool; nothing per-request is stored on the predictor.
+4. `Reliability` — loaded once from the manifest; applies only if the checkpoint's SHA-256 matches, the statistics file's SHA-256 matches, and every parameter is finite and in range with the right shapes. Otherwise `reliability_state` names the reason (`docs/API_CONTRACT.md`).
+5. `decide` — reliability unavailable → no class; OOD flag → no class; calibrated confidence < τ → no class; else report the class.
+6. Grad-CAM, only with `explain=true` or `target_class`: gradients of the chosen logit w.r.t. the target-layer activations via `torch.autograd.grad` on request-local tensors (no parameter `.grad`, no hooks). Equal to the hook-based `evaluation.explainability.GradCAM` used by the offline analyses (tested).
+7. `_format` — JSON with decision, reliability state, calibrated and raw probabilities, uncertainty, OOD, input checks, explanation, preprocessing and model identity.
+
+`scripts/check_inference_parity.py` runs this path on all 614 F-P test slices and compares it with the
+saved evaluation outputs (see `docs/MODEL_CARD.md`, "Inference-path parity").
 
 ## Model and experiment management
 

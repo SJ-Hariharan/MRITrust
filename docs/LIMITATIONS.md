@@ -93,13 +93,21 @@ and no result comes from an independent external cohort.
   the trained weights and on the training labels. Passing them shows the maps are model-dependent; it
   does not show they are faithful or clinically meaningful.
 - Grad-CAM numbers were computed on test patients after model selection and were never used to choose a model.
-- Heatmaps in the app are for the *predicted* class.
+- Heatmaps in the app are computed only on request, for the highest-scoring class unless another class is
+  chosen; they are shown even when no class is reported.
 
 ## Application
 - Educational research prototype. Not a medical device, not validated, not for diagnosis or triage.
 - Local use only: `mritrust serve` binds to 127.0.0.1. Uploads are processed in memory and not stored
   or logged. A hosted service would need its own privacy, security, usability, clinical and regulatory review.
-- Input checks (colour content, aspect ratio, contrast, size) are simple heuristics, not an
-  out-of-distribution detector; the model will produce confident outputs for images unlike its
-  training data, including non-MRI images.
-- Probabilities are uncalibrated model scores (see the reliability diagrams).
+- Input checks (colour content, aspect ratio, contrast, size) are simple heuristics and never withhold a
+  class by themselves.
+- The OOD check and abstention threshold were fitted on ~35 validation patients from the training source.
+  With both applied, a class is still shown for 19.9 % of tumour-free Kaggle slices and 47.5 % of F-X
+  source-shift slices ([PATIENT_ANALYSIS.md](../reports/patients/PATIENT_ANALYSIS.md)); a reported class on an
+  out-of-scope input looks exactly like one on an in-scope input.
+- Temperature-scaled probabilities reduced but did not remove miscalibration on the test split. When the
+  reliability bundle does not match the loaded checkpoint, the app shows raw scores and reports no class.
+- The model-selection rule was implemented after candidate test results were public; the thresholds are
+  frozen as of manifest 1.0.0 and no independent evaluation exists yet
+  ([INDEPENDENT_EVALUATION_PROTOCOL.md](INDEPENDENT_EVALUATION_PROTOCOL.md)).

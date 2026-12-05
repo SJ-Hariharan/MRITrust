@@ -6,6 +6,36 @@ Versions follow the package version in `pyproject.toml`. No version has been tag
 
 ## [Unreleased]
 
+### 2026-12-05: prediction path, reliability-unavailable state, patient-level analysis
+
+Model weights, splits, thresholds and every previously reported number are unchanged.
+
+#### Changed
+- Ordinary prediction is one forward pass under `torch.inference_mode`: logits and the penultimate embedding
+  come from `ModelStages` (hook-free split of each architecture, bit-identical to `model(x)`). Grad-CAM runs only
+  when requested (`POST /api/predict?explain=true` or `?target_class=`); its implementation uses
+  `torch.autograd.grad` on request-local tensors and matches the offline `GradCAM` (tested). Inference runs in
+  the API threadpool; concurrent requests are isolated (tested).
+- A loaded model whose reliability bundle is unavailable (manifest missing or malformed, checkpoint or
+  statistics checksum mismatch, non-finite or out-of-range temperature/threshold, malformed statistics,
+  class list mismatch) now returns `decision.status = reliability_unavailable` with no reported class and a
+  `reason_code`. The former fallback (raw scores with a fixed 0.6 threshold) is removed.
+- API contract v3 (`docs/API_CONTRACT.md`): `reliability_state` in health, model card and predictions;
+  `explanation.requested` and `target_class_source`; `gradcam_png`/`heatmap_png` are null unless requested.
+- UI: the fourth outcome, a reliability-unavailable notice, and a *Compute Grad-CAM* button; Dashboard section
+  "Patients and deployed policy".
+
+#### Added
+- `mritrust patient-eval` (`reports/patients/`): meningioma→glioma errors by patient, deployed-policy coverage,
+  accuracy when shown and rejection counts by rule and class (F-P test, F-X, Kaggle no-tumour), patient-clustered
+  bootstrap intervals and patient-level accuracy, from saved predictions with hash-identified inputs and verified
+  row alignment. Initial implementation by Codex (OpenAI CLI) in an isolated worktree, reviewed and amended.
+- `scripts/check_inference_parity.py`: app prediction path vs saved scores on all 614 F-P test slices.
+- `docs/INDEPENDENT_EVALUATION_PROTOCOL.md`: frozen system and acceptance criteria; independent evaluation pending.
+- Tests: reliability bundle validation (missing, hash, malformed, numeric), the unavailable state through the
+  API, Grad-CAM on request, no backpropagation in ordinary prediction, `ModelStages` equivalence, concurrency,
+  patient-eval alignment and aggregation, UI renderers for the new outcome.
+
 ### 2026-12-01: reliability layer, model selection, dashboard
 
 Trained weights, committed splits and every previously reported number are unchanged. New analyses

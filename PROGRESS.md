@@ -17,6 +17,7 @@ Resume point for future sessions. Keep this file short and current.
 | 9 CI | GitHub Actions: verify + pytest on Ubuntu/macOS, Python 3.12, no data download |
 | 10 Portfolio hygiene (2026-11-30, branch `portfolio-readiness`) | `mritrust doctor`; clear missing-data errors; app labels Precomputed vs Live inference; community/release files; CodeQL + Dependabot; SHA-pinned actions; PORTFOLIO_READINESS.md. No change to models, splits or results |
 | 11 Reliability layer (2026-12-01, branch `mritrust-trust-layer`) | validation-only selection → EfficientNet-B0 s0; temperature scaling, abstention, Mahalanobis OOD; `artifacts/model_manifest.json` (hash-checked by the app); error analysis; Grad-CAM class-contrast/perturbation/border checks; dataset_audit.md; Overview/Dashboard/Methodology UI; Node UI tests + ruff in CI. See FINAL_ENGINEERING_REPORT.md |
+| 12 Release completion (2026-12-05, branch `mritrust-trust-layer`) | prediction path without Grad-CAM; `reliability_unavailable` outcome; Grad-CAM on request; `mritrust patient-eval` (reports/patients/); parity script; independent-evaluation protocol (pending: no credible data) |
 
 ## Still open (needs new data, permission or collaborators)
 See docs/LIMITATION_REGISTER.md: external patient-level test cohort; tumour-negative full examinations
@@ -28,7 +29,8 @@ See docs/LIMITATION_REGISTER.md: external patient-level test cohort; tumour-nega
 cd mritrust && source .venv/bin/activate
 mritrust doctor && mritrust verify && python -m pytest && node --test tests/frontend/*.test.cjs
 ```
-After retraining or importing the deployed run: `mritrust select && mritrust reliability && mritrust errors && mritrust xai-checks`
+After retraining or importing the deployed run: `mritrust select && mritrust reliability && mritrust errors && mritrust patient-eval && mritrust xai-checks`
+App path vs saved outputs: `python scripts/check_inference_parity.py` (needs checkpoint + prepared PNGs).
 (the manifest stores the checkpoint SHA-256; a new checkpoint needs a new manifest).
 (`mritrust report` regenerates reports/results/ from runs/; run it only when runs changed.)
 

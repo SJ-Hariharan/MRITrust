@@ -44,7 +44,9 @@ validation, and a Mahalanobis out-of-distribution check on the penultimate embed
 the 95th percentile of validation scores. Measured behaviour on the test split and on tumour-free,
 other-source and corrupted inputs: [RELIABILITY.md](../reports/reliability/RELIABILITY.md). In short,
 these reduce but do not remove confident errors, and a fraction of tumour-free slices still passes both
-checks and is labelled with a tumour type.
+checks and is labelled with a tumour type. The layer applies only when the checkpoint, the statistics file
+and every parameter match and validate; otherwise the app reports no class at all
+(`reliability_unavailable`; see "Deployed decision policy").
 
 **Input preprocessing.** Grayscale image, stored as a 256 px cache, resized to 224 px, replicated to three
 channels, and normalised with ImageNet constants. No statistics are fitted on the data. The app applies
@@ -205,6 +207,40 @@ Expected calibration error (ECE) uses 15 equal-width bins on the top-label proba
 The output probabilities are **uncalibrated model scores**. They can be over-confident or under-confident.
 They are not estimates of the chance that a patient has a tumour or of any clinical risk.
 
+## Deployed decision policy
+
+The app returns exactly one of four outcomes ([API_CONTRACT.md](API_CONTRACT.md)):
+
+| outcome | when | class shown? |
+|---|---|---|
+| `class_reported` | reliability checks applied, OOD score < 3390.3, calibrated confidence ≥ 0.889 | yes: the highest-scoring of the three tumour types |
+| `abstain_low_confidence` | calibrated confidence < 0.889 | no |
+| `outside_operating_conditions` | Mahalanobis score ≥ 3390.3 | no |
+| `reliability_unavailable` | manifest missing or malformed, checkpoint or statistics checksum mismatch, invalid parameters | no (raw scores shown for transparency) |
+
+A model that cannot be loaded is not an outcome: the API answers 503 and the precomputed views still work.
+
+Measured with the frozen thresholds, reconstructed from the saved scores by `mritrust patient-eval`
+([PATIENT_ANALYSIS.md](../reports/patients/PATIENT_ANALYSIS.md); inputs identified by SHA-256). Each set keeps its caveat:
+
+| set (caveat) | n | class shown: confidence only / OOD only / combined | accuracy when shown (combined) |
+|---|---|---|---|
+| F-P test (internal; 46 patients; same source as training) | 614 | 93.6 % / 95.0 % / **89.9 %** (patient 95 % CI 86.0–93.5 %) | 0.973 (0.936–0.996) |
+| — glioma / meningioma / pituitary | 286 / 141 / 187 | combined 95.5 % / 78.7 % / 89.8 % | 1.000 / 0.874 / 0.994 |
+| F-X source shift (unverified labels; not independent) | 394 | 70.8 % / 62.7 % / 47.5 % | 0.925 against unverified labels |
+| Kaggle no-tumour (out of scope: no class exists) | 1,800 | 39.6 % / 31.9 % / **19.9 %** | not applicable: every shown class is wrong |
+
+On the F-P test split the combined rule withholds 62 slices (31 low confidence only, 23 OOD only, 8 both) and
+15 of the 30 errors. Of the 22 meningioma slices called glioma (7 of 16 test meningioma patients; 10, 4, 3, 2,
+1, 1, 1 slices per patient), 9 are withheld and 13, from 3 patients, are still reported as glioma.
+
+**Inference-path parity.** `scripts/check_inference_parity.py` runs the app's ordinary prediction path (one
+forward pass, no Grad-CAM) on all 614 F-P test slices decoded from PNG and compares it with the saved
+evaluation outputs. On 2026-12-05 (CPU): max |Δ raw probability| 2.4e-6, max |Δ calibrated confidence|
+3.8e-6, max relative Δ OOD score 4.6e-6; 614/614 decisions identical (552 reported, 31 low confidence, 31
+OOD). Tolerances (2e-3, 2e-3, 1e-3 relative) allow for float32 evaluation with different batch sizes and
+kernels; any decision flip must lie within tolerance of a threshold or the check fails.
+
 ## Failure modes
 
 1. **A tumour type is named for every input.** The models have no "no tumour" class. On the 101 BDNeuro-MRI
@@ -253,6 +289,9 @@ They are not estimates of the chance that a patient has a tumour or of any clini
 
 ## Explanations
 
+- **In the app**, Grad-CAM is computed only on request (`explain=true` for the highest-scoring class or
+  `target_class` for a chosen class); an ordinary prediction runs no backward pass. The request-time
+  implementation is checked against the hook-based one used by the offline analyses.
 - **Method.** Grad-CAM on the last convolutional stage, for the predicted class. ResNet-18 gives a 7×7
   map, so heatmaps are coarse blobs. Agreement with expert tumour masks is measured as energy in mask,
   enrichment, pointing game and IoU at 0.5. A centre-Gaussian prior is scored the same way as a baseline

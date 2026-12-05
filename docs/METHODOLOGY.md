@@ -185,13 +185,30 @@ and Kaggle images, exclusion of matching images, evaluation of the four F-P seed
 clusters = within-release duplicate groups. The audit found the release largely duplicates Kaggle v2 /
 Figshare, so BD-X was withdrawn as an external test and the residual analysis is descriptive only.
 
-## 10. Reproducibility
+## 10. Deployed policy and patient-level analysis (`mritrust patient-eval`)
+
+Reads only saved outputs of the deployed run (`predictions_test.csv`, `predictions_F-X.csv`,
+`reliability_scores.npz`), the manifest, the checksum-verified F-P seed-0 split and
+`data/manifests/images.csv` (uid → pseudonymous patient id); every input is recorded with its SHA-256.
+`reliability_scores.npz` has no uids, so saved probabilities are re-ordered to its row order by uid and the
+calibrated confidence reconstructed from them (softmax(log p / T)) must match the stored score to 1e-3
+(observed 3.3e-6); the decision shares must equal those in `reports/reliability/reliability.json` exactly.
+Reported: meningioma→glioma error concentration by patient (counts only, no identifiers); coverage,
+accuracy when shown and rejection counts under confidence-only, OOD-only and combined rules, overall and
+per class, for F-P test, F-X and Kaggle no-tumour; patient-clustered bootstrap intervals on F-P test only
+(2,000 resamples, seed 0); patient-level accuracy with the pre-registered mean-probability rule. Nothing is
+refitted. The protocol for a future independent cohort is in
+[INDEPENDENT_EVALUATION_PROTOCOL.md](INDEPENDENT_EVALUATION_PROTOCOL.md).
+
+## 11. Reproducibility
 
 Pinned dependency versions (`requirements.txt`), configuration in `configs/default.yaml`,
 committed manifests (hashes, labels, groups, split files), seeds recorded per run, per-run
 `config.json`, `history.csv`, `metrics.json` and prediction CSVs; `mritrust report` regenerates
 every table and figure from those files. The app's predictions are tested to reproduce the
-evaluation pipeline's saved probabilities on real test images (`tests/test_api.py`). New runs also
+evaluation pipeline's saved probabilities on real test images (`tests/test_api.py`), and
+`scripts/check_inference_parity.py` compares the app's prediction path with the saved scores and
+decisions on all 614 F-P test slices. New runs also
 record Python/PyTorch/NumPy/scikit-learn versions, platform, git commit and the split file's sha256.
 GitHub Actions runs `mritrust verify` and the test suite on Ubuntu and macOS (Python 3.12, pinned
 CPU PyTorch) without downloading any data.

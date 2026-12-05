@@ -1,5 +1,12 @@
 # MRITrust — final engineering report (2026-12-01)
 
+> **Update 2026-12-05.** Two behaviours described below as of 2026-12-01 have changed: (1) a loaded model
+> whose reliability bundle is missing, mismatched or invalid no longer falls back to raw scores with a
+> fixed 0.6 threshold; it reports no class (`reliability_unavailable`); (2) ordinary prediction no longer
+> runs Grad-CAM: it is one forward pass, and Grad-CAM runs only on request. The patient-level analysis of
+> the deployed decisions is in `reports/patients/`, and the protocol for an independent cohort in
+> `docs/INDEPENDENT_EVALUATION_PROTOCOL.md`. See CHANGELOG (2026-12-05) for details and verification.
+
 MRITrust is an **educational research prototype**, not a medical device. It classifies the tumour
 *type* (glioma, meningioma, pituitary) of curated 2-D T1-weighted contrast-enhanced slices. It has no
 "no tumour" class, has not been tested on an independent external cohort and has not been clinically
