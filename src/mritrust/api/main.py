@@ -6,9 +6,11 @@ Env:  MRITRUST_CHECKPOINT  path to a best.pt (default: the run named in artifact
       MRITRUST_DEVICE      cpu (default) | mps | cuda
 
 Layers (each in its own module): ingestion + validation (``_decode_upload``, here) ->
-preprocessing (``models.predict.preprocess``) -> inference + Grad-CAM (``Predictor.predict``) ->
-calibration / abstention / OOD (``models.predict.Reliability`` + ``decide``) -> response formatting
-(``_format``, here). The model is loaded once at start-up, never per request.
+preprocessing (``models.predict.preprocess``) -> inference (``Predictor.predict``: one forward pass, no
+backpropagation) -> calibration / abstention / OOD (``models.predict.Reliability`` + ``decide``) ->
+Grad-CAM only when requested (``explain=true`` or ``target_class``) -> response formatting (``_format``,
+here). The model is loaded once at start-up, never per request. Inference runs in the threadpool; the
+predictor keeps no per-request state, so concurrent requests are isolated.
 
 Why FastAPI + static files rather than a JS framework: the UI is a handful of read-mostly views
 over JSON endpoints; a build toolchain would add maintenance without adding capability. The API
@@ -27,13 +29,14 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from mritrust.config import data_dir, load_config, load_manifest, manifests_dir, reports_dir
 from mritrust.data.split import PROTOCOLS
-from mritrust.models.predict import CheckpointMissing, Prediction, Predictor
+from mritrust.models.predict import DECISION_STATUSES, CheckpointMissing, Prediction, Predictor
 
 log = logging.getLogger("mritrust.api")
 
@@ -43,7 +46,9 @@ ALLOWED_FORMATS = {"PNG", "JPEG", "BMP", "TIFF"}
 DISCLAIMER = ("Educational research prototype. Not a medical device and not a diagnosis. It cannot tell you whether "
               "anyone has or does not have a brain tumour. The model only knows three tumour classes (glioma, "
               "meningioma, pituitary) and has no 'no tumour' class, so it names a tumour type for every input, "
-              "including normal scans and non-MRI images. Consult a qualified clinician for any medical question.")
+              "including normal scans and non-MRI images. A class is withheld when the input looks out of distribution, the "
+              "calibrated confidence is low or the reliability checks are unavailable, but some out-of-scope inputs still "
+              "pass these checks. Consult a qualified clinician for any medical question.")
 LIMITATIONS = [
     "Trained on one public dataset: 3,064 T1-weighted contrast-enhanced slices from 233 patients at two hospitals in China (2005–2010).",
     "No 'no tumour' class: every input is assigned one of three tumour types. A withheld or low score never rules anything out.",
@@ -141,6 +146,8 @@ def health():
     return {"status": "ok", "model_loaded": p is not None, "device": str(p.device) if p else None,
             "checkpoint": str(p.checkpoint) if p else None, "error": _state["error"],
             "reliability": p.reliability_status if p else None,
+            "reliability_state": p.reliability_state if p else None,
+            "decision_statuses": list(DECISION_STATUSES),
             "precomputed_reports": _precomputed_status()}
 
 
@@ -171,6 +178,7 @@ def model_card():
         "external_metrics_note": FX_NOTE if x else None,
         "dataset": "Figshare brain tumor dataset (Cheng et al. 2015/2016), CC BY 4.0: 3,064 T1-CE slices from 233 patients",
         "reliability_status": p.reliability_status,
+        "reliability_state": p.reliability_state,
         "manifest": _manifest_summary(man),
         "limitations": LIMITATIONS,
     }
@@ -242,6 +250,7 @@ def _format(p: Predictor, pred: Prediction) -> dict:
     pngs = p.render(pred)
     rel = p.reliability
     man = rel.manifest if rel else None
+    ex = pred.explanation
     return {
         # outcome
         "decision": pred.decision,
@@ -252,26 +261,31 @@ def _format(p: Predictor, pred: Prediction) -> dict:
         "confidence": pred.confidence,
         "entropy_normalized": pred.entropy_normalized,
         "classes": pred.classes,
+        "reliability": pred.reliability,
         "calibration": {"applied": pred.calibrated, "method": "temperature scaling" if pred.calibrated else None,
                         "temperature": rel.temperature if rel else None, "status": p.reliability_status,
                         "note": ("Probabilities are temperature-scaled on the validation split; on the held-out test split this "
                                  "reduced ECE but did not remove miscalibration (see Dashboard).") if pred.calibrated else
-                                ("Raw softmax scores: no validated calibration applies to this checkpoint.")},
-        "uncertainty": {"abstention_threshold": pred.tau, "threshold_validated": pred.calibrated,
-                        "below_threshold": pred.confidence < pred.tau},
+                                ("Raw softmax scores, shown for transparency only: no validated calibration applies, so no "
+                                 "class is reported.")},
+        "uncertainty": {"abstention_threshold": pred.tau, "threshold_validated": pred.tau is not None,
+                        "below_threshold": pred.below_threshold},
         "ood": {"available": pred.ood_score is not None, "method": "mahalanobis" if pred.ood_score is not None else None,
                 "score": pred.ood_score, "threshold": pred.ood_threshold, "flagged": pred.ood_flagged,
                 "note": ("Distance of the image's internal features from the training slices. Validated only on the sets in "
                          f"reports/reliability/: it misses some inputs{_missed_share_text()} and "
                          "cannot prove an image is or is not an MRI.") if pred.ood_score is not None else
-                        "Not available for this checkpoint (no matching manifest)."},
+                        "Not available: the reliability checks are unavailable for this checkpoint."},
         "input_quality": {"status": "warn" if pred.warnings else "ok", "checks": pred.checks},
         "warnings": pred.warnings,
-        "explanation": {"method": "Grad-CAM", "target_class": pred.cam_class, "target_layer": p.target_layer_name,
-                        "note": EXPLANATION_NOTE},
+        "explanation": {"method": "Grad-CAM", "requested": ex is not None,
+                        "target_class": ex.target_class if ex else None,
+                        "target_class_source": (None if ex is None else "requested" if ex.requested_class else "highest_score"),
+                        "target_layer": p.target_layer_name, "note": EXPLANATION_NOTE if ex else
+                        "Not computed. Request it with explain=true (top class) or target_class=<class>."},
         "image_png": _data_url(pngs["image"]),
-        "gradcam_png": _data_url(pngs["gradcam"]),
-        "heatmap_png": _data_url(pngs["heatmap"]),
+        "gradcam_png": _data_url(pngs["gradcam"]) if ex else None,
+        "heatmap_png": _data_url(pngs["heatmap"]) if ex else None,
         "input": pred.input_info,
         "preprocessing": {"steps": ["decode (first frame)", "grayscale", f"resize {p.cache_size}x{p.cache_size} bilinear",
                                     f"resize {p.input_size}x{p.input_size} bilinear", "replicate to 3 channels",
@@ -283,21 +297,23 @@ def _format(p: Predictor, pred: Prediction) -> dict:
 
 
 @app.post("/api/predict")
-async def predict(file: UploadFile = File(...), target_class: str | None = Query(None, description="Grad-CAM for this class instead of the top class")):
+async def predict(file: UploadFile = File(...),
+                  explain: bool = Query(False, description="Also compute Grad-CAM (for the highest-scoring class unless target_class is given)"),
+                  target_class: str | None = Query(None, description="Compute Grad-CAM for this class (implies explain=true)")):
     p = _predictor()
     t0 = time.perf_counter()
     if target_class is not None and target_class not in p.classes:
         raise HTTPException(422, f"target_class must be one of {p.classes}.")
     img, nbytes = await _decode_upload(file)
     try:
-        pred = p.predict(img, target_class=target_class)
-        out = _format(p, pred)
+        pred = await run_in_threadpool(p.predict, img, explain, target_class)
+        out = await run_in_threadpool(_format, p, pred)
     except Exception as e:  # never leak a traceback or image data to the client
         log.exception("inference failed")
         raise HTTPException(500, f"Inference failed ({type(e).__name__}). The image was not stored.")
     # request log: metadata only — never pixels, filenames or derived images
-    log.info("predict bytes=%d fmt=%s size=%dx%d decision=%s ms=%.0f", nbytes, img.format, img.width, img.height,
-             pred.decision["status"], (time.perf_counter() - t0) * 1000)
+    log.info("predict bytes=%d fmt=%s size=%dx%d decision=%s explain=%s ms=%.0f", nbytes, img.format, img.width, img.height,
+             pred.decision["status"], pred.explanation is not None, (time.perf_counter() - t0) * 1000)
     return out
 
 

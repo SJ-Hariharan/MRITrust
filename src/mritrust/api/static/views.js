@@ -76,6 +76,7 @@ const DECISION = {
   class_reported: { cls: "ok", title: "Class reported" },
   abstain_low_confidence: { cls: "hold", title: "No class reported: confidence too low" },
   outside_operating_conditions: { cls: "hold", title: "No class reported: image outside the model's operating conditions" },
+  reliability_unavailable: { cls: "hold", title: "No class reported: reliability checks unavailable" },
 };
 
 /* The headline of a result. Never phrased as a diagnosis; a withheld result is never "negative". */
@@ -111,9 +112,13 @@ function statusRow(label, state, text) {
 function reliabilityPanel(d) {
   const c = d.calibration || {}, u = d.uncertainty || {}, o = d.ood || {}, q = d.input_quality || {}, e = d.explanation || {};
   const rows = [];
-  rows.push(statusRow("Model confidence", u.below_threshold ? "warn" : "ok",
-    `${pct(d.confidence)} ${c.applied ? "(calibrated)" : "(raw softmax)"}; abstention threshold ${pct(u.abstention_threshold, 0)}` +
-    `${u.threshold_validated ? " chosen on validation data" : " (not validated for this checkpoint)"}. Normalised entropy ${f3(d.entropy_normalized, 2)}.`));
+  const rel = d.reliability || {};
+  if (rel.available === false) rows.push(statusRow("Reliability checks", "warn",
+    `<strong>Unavailable</strong> (${esc(rel.code || "unknown")}): ${esc(rel.reason || "")} No class is reported without them.`));
+  rows.push(statusRow("Model confidence", u.below_threshold ? "warn" : isNum(u.abstention_threshold) ? "ok" : "na",
+    `${pct(d.confidence)} ${c.applied ? "(calibrated)" : "(raw softmax)"}; ` +
+    (isNum(u.abstention_threshold) ? `abstention threshold ${pct(u.abstention_threshold, 0)} chosen on validation data.`
+      : "no validated abstention threshold applies.") + ` Normalised entropy ${f3(d.entropy_normalized, 2)}.`));
   rows.push(statusRow("Calibration", c.applied ? "ok" : "warn",
     c.applied ? `Temperature scaling, T = ${f3(c.temperature, 2)}. ${esc(c.note || "")}` : esc(c.status || c.note || "Not applied.")));
   rows.push(statusRow("Input checks", q.status === "ok" ? "ok" : "warn",
@@ -121,7 +126,9 @@ function reliabilityPanel(d) {
   rows.push(statusRow("Out-of-distribution check", !o.available ? "na" : o.flagged ? "warn" : "ok",
     o.available ? `${o.flagged ? "<strong>Flagged</strong>" : "Not flagged"}: Mahalanobis score ${f3(o.score, 0)} vs threshold ${f3(o.threshold, 0)}. ${esc(o.note || "")}`
       : esc(o.note || "Not available.")));
-  rows.push(statusRow("Explanation", "na", `${esc(e.method || "Grad-CAM")} for class <strong>${esc(e.target_class)}</strong> at layer <code>${esc(e.target_layer)}</code>. ${esc(e.note || "")}`));
+  rows.push(statusRow("Explanation", "na", e.requested === false ? `${esc(e.method || "Grad-CAM")} not computed (on request only).`
+    : `${esc(e.method || "Grad-CAM")} for class <strong>${esc(e.target_class)}</strong>` +
+      `${e.target_class_source === "requested" ? " (selected)" : " (highest score)"} at layer <code>${esc(e.target_layer)}</code>. ${esc(e.note || "")}`));
   return `<ul class="status">${rows.join("")}</ul>`;
 }
 

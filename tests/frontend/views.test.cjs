@@ -32,7 +32,7 @@ test("reported class is shown as a model output, never as a diagnosis", () => {
 });
 
 test("withheld outcomes report no class and say a withheld result rules nothing out", () => {
-  for (const status of ["abstain_low_confidence", "outside_operating_conditions"]) {
+  for (const status of ["abstain_low_confidence", "outside_operating_conditions", "reliability_unavailable"]) {
     const html = V.decisionView({ ...base, decision: { status, reported_class: null, message: "No class is reported." } });
     assert.match(html, /No class reported/);
     assert.match(html, /does not mean "no tumour"/);
@@ -58,6 +58,28 @@ test("reliability panel separates confidence, calibration, input checks, OOD and
   assert.match(flagged, /<strong>Flagged<\/strong>/);
   const none = V.reliabilityPanel({ ...base, ood: { available: false, note: "Not available for this checkpoint" } });
   assert.match(none, /Not available for this checkpoint/);
+});
+
+test("reliability-unavailable state is a distinct outcome with its reason and no threshold claim", () => {
+  const d = { ...base, calibration: { applied: false, status: "x" }, reliability: { available: false, code: "stats_mismatch", reason: "checksum differs." },
+    uncertainty: { abstention_threshold: null, threshold_validated: false, below_threshold: null },
+    ood: { available: false, note: "Not available: the reliability checks are unavailable for this checkpoint." },
+    decision: { status: "reliability_unavailable", reported_class: null, message: "unavailable" } };
+  const head = V.decisionView(d);
+  assert.match(head, /reliability checks unavailable/);
+  assert.doesNotMatch(head, /Unknown outcome/);
+  const panel = V.reliabilityPanel(d);
+  assert.match(panel, /Reliability checks/);
+  assert.match(panel, /stats_mismatch/);
+  assert.match(panel, /no validated abstention threshold/);
+  assert.doesNotMatch(panel, /threshold n\/a/);
+});
+
+test("explanation row says Grad-CAM was not computed unless requested, and names the class source", () => {
+  const off = V.reliabilityPanel({ ...base, explanation: { method: "Grad-CAM", requested: false, target_class: null } });
+  assert.match(off, /not computed \(on request only\)/);
+  const sel = V.reliabilityPanel({ ...base, explanation: { ...base.explanation, requested: true, target_class: "pituitary", target_class_source: "requested" } });
+  assert.match(sel, /pituitary<\/strong> \(selected\)/);
 });
 
 test("all API text is HTML-escaped", () => {

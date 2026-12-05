@@ -101,3 +101,44 @@ def gradcam_target_layer(model: nn.Module, name: str) -> nn.Module:
     if name == "efficientnet_b0_ft":
         return model.features[-1]
     raise ValueError(name)
+
+
+class ModelStages:
+    """The network split at the Grad-CAM target layer and at the final linear layer, without hooks.
+
+    ``trunk(x)``      -> activations of the last convolutional stage (the Grad-CAM target layer)
+    ``embed(acts)``   -> penultimate embedding = the input of the final linear layer (what the
+                         Mahalanobis OOD detector was fitted on)
+    ``head(emb)``     -> logits
+
+    ``head(embed(trunk(x)))`` performs exactly the operations of ``model(x)`` (``tests/test_models.py``
+    checks bitwise equality for every architecture). Nothing is stored on the object, so one
+    instance can serve concurrent requests: each call's tensors stay local to that call.
+    """
+
+    def __init__(self, model: nn.Module, name: str):
+        self.model, self.name = model, name
+        if name == "efficientnet_b0_ft":
+            self.trunk = model.features
+            self._pool = lambda a: model.classifier[:-1](torch.flatten(model.avgpool(a), 1))
+            self.head = model.classifier[-1]
+        elif name in ("resnet18_ft", "resnet18_frozen"):
+            net = model.net if name == "resnet18_frozen" else model
+            self.trunk = nn.Sequential(net.conv1, net.bn1, net.relu, net.maxpool, net.layer1, net.layer2, net.layer3, net.layer4)
+            self._pool = lambda a: torch.flatten(net.avgpool(a), 1)
+            self.head = net.fc
+        elif name == "smallcnn":
+            self.trunk = model.features
+            self._pool = lambda a: model.classifier[:-1](torch.flatten(model.pool(a), 1))
+            self.head = model.classifier[-1]
+        else:
+            raise ValueError(name)
+
+    def embed(self, acts: torch.Tensor) -> torch.Tensor:
+        return self._pool(acts)
+
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Returns (target-layer activations, embedding, logits)."""
+        acts = self.trunk(x)
+        emb = self.embed(acts)
+        return acts, emb, self.head(emb)

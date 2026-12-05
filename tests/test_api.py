@@ -85,7 +85,7 @@ def test_app_reproduces_saved_test_predictions(client):
         exp = np.exp(z - z.max()) / np.exp(z - z.max()).sum()
         assert np.allclose(exp, [out["probabilities"][c] for c in out["classes"]], atol=5e-3)
         assert out["ood"]["available"] and out["decision"]["status"] in ("class_reported", "abstain_low_confidence", "outside_operating_conditions")
-        assert out["gradcam_png"].startswith("data:image/png;base64,")
+        assert out["gradcam_png"] is None and out["explanation"]["requested"] is False  # Grad-CAM only on request
 
 
 @needs_checkpoint

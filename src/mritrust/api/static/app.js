@@ -65,7 +65,11 @@ async function initAnalyze() {
           `${avail.length === 2 ? " and " : ""}${pr.audit && pr.audit.available ? `<a href="#audit">Dataset audit</a>` : ""}.`) : "");
       return;
     }
-    health.innerHTML = "";
+    const rs = h.reliability_state;
+    health.innerHTML = rs && rs.available === false
+      ? notice("warn", `<strong>Reliability checks are unavailable for the loaded checkpoint</strong> (${esc(rs.code)}). ` +
+          `${esc(rs.reason)} The model still runs and shows raw scores for transparency, but no class will be reported.`)
+      : "";
     $("#uploader").hidden = false;
     bindUploader();
     loadGallery();
@@ -120,14 +124,15 @@ async function loadGallery() {
 
 
 let lastUpload = null;
-async function predict(blob, name, targetClass) {
+/* Grad-CAM runs only on request: explain=true (highest-scoring class) or target_class=<class>. */
+async function predict(blob, name, targetClass, explain) {
   const token = ++predictToken, out = $("#result");
   lastUpload = { blob, name };
-  out.innerHTML = spinner(targetClass ? `Computing Grad-CAM for ${targetClass}…` : "Running the model…");
+  out.innerHTML = spinner(targetClass ? `Computing Grad-CAM for ${targetClass}…` : explain ? "Computing Grad-CAM…" : "Running the model…");
   out.setAttribute("aria-busy", "true");
   const fd = new FormData();
   fd.append("file", blob, name);
-  const url = "/api/predict" + (targetClass ? "?target_class=" + encodeURIComponent(targetClass) : "");
+  const url = "/api/predict" + (targetClass ? "?target_class=" + encodeURIComponent(targetClass) : explain ? "?explain=true" : "");
   try {
     const d = await fetchJSON(url, { method: "POST", body: fd });
     if (token !== predictToken) return;
@@ -149,9 +154,16 @@ const imgEl = (src, alt, extra = "") => (imgSrc(src) ? `<img src="${imgSrc(src)}
 function renderResult(d) {
   const m = d.model || {}, e = d.explanation || {}, classes = Array.isArray(d.classes) ? d.classes : [];
   const sha = m.checkpoint_sha256;
-  const camSel = classes.length ? `<label class="camsel">Grad-CAM for class <select id="cam-class">` +
+  const hasCam = e.requested !== false && imgSrc(d.heatmap_png);
+  const camSel = hasCam && classes.length ? `<label class="camsel">Grad-CAM for class <select id="cam-class">` +
     classes.map(c => `<option value="${esc(c)}"${c === e.target_class ? " selected" : ""}>${esc(c)}${c === d.predicted_class ? " (highest score)" : ""}</option>`).join("") +
     `</select></label>` : "";
+  const camPanel = hasCam
+    ? `<div><figure class="panel"><div class="frame">${imgEl(d.image_png, "Model input with Grad-CAM overlay")}<img id="heat" src="${imgSrc(d.heatmap_png)}" alt="" style="opacity:.6"></div>` +
+      `<figcaption>Grad-CAM for <strong>${esc(e.target_class)}</strong></figcaption></figure>` +
+      `<label class="blend">Heatmap opacity <input type="range" id="blend" min="0" max="100" value="60" aria-label="Heatmap opacity"><output id="blend-v" class="num">60%</output></label></div>`
+    : `<figure class="panel"><div class="frame cam-off"><button type="button" id="cam-run" class="btn">Compute Grad-CAM</button></div>` +
+      `<figcaption>Grad-CAM is computed only on request (a second pass with backpropagation).</figcaption></figure>`;
   $("#result").innerHTML =
     `<h2>Result</h2>` +
     prov("live", `computed just now from this image by ${esc(m.model_name || m.run || "the loaded checkpoint")}${m.model_version ? ` v${esc(m.model_version)}` : ""}` +
@@ -163,9 +175,7 @@ function renderResult(d) {
     `</div><div>` +
       `<div class="panels two">` +
         panel("Model input (after preprocessing)", imgEl(d.image_png, "Image as the model saw it")) +
-        `<div><figure class="panel"><div class="frame">${imgEl(d.image_png, "Model input with Grad-CAM overlay")}${imgSrc(d.heatmap_png) ? `<img id="heat" src="${imgSrc(d.heatmap_png)}" alt="" style="opacity:.6">` : ""}</div>` +
-        `<figcaption>Grad-CAM for <strong>${esc(e.target_class)}</strong></figcaption></figure>` +
-        (imgSrc(d.heatmap_png) ? `<label class="blend">Heatmap opacity <input type="range" id="blend" min="0" max="100" value="60" aria-label="Heatmap opacity"><output id="blend-v" class="num">60%</output></label>` : "") + `</div>` +
+        camPanel +
       `</div>${camSel}` +
       `<p class="muted small">${esc(e.note || "")}</p>` +
     `</div></div>` +
@@ -180,6 +190,8 @@ function renderResult(d) {
   });
   const sel = $("#cam-class");
   if (sel && lastUpload) sel.addEventListener("change", () => predict(lastUpload.blob, lastUpload.name, sel.value));
+  const run = $("#cam-run");
+  if (run && lastUpload) run.addEventListener("click", () => predict(lastUpload.blob, lastUpload.name, null, true));
   $("#disclaimer").textContent = d.disclaimer || "";
   $("#result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }

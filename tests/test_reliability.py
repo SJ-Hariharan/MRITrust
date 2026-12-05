@@ -200,10 +200,11 @@ def test_input_checks_flag_colour_and_missing_background():
     assert checks["grayscale"] == "ok" and checks["background"] == "ok" and checks["contrast"] == "ok"
 
 
-def _pred(probs, ood=None, thr=10.0, tau=0.9, calibrated=True):
+def _pred(probs, ood=None, thr=10.0, tau=0.9, calibrated=True, available=True):
     p = np.array(probs)
-    return Prediction(CLASSES, p, p, np.zeros((4, 4)), "glioma", np.zeros((4, 4), np.uint8), [], {}, calibrated, ood,
-                      thr if ood is not None else None, tau)
+    rel = {"available": available, "code": "applied" if available else "stats_mismatch", "reason": "checksum differs."}
+    return Prediction(CLASSES, np.log(p), np.zeros(4), p, p, np.zeros((4, 4), np.uint8), [], {}, calibrated, ood,
+                      thr if ood is not None else None, tau, rel)
 
 
 def test_decision_rules():
@@ -212,7 +213,12 @@ def test_decision_rules():
     assert d["status"] == "outside_operating_conditions" and d["reported_class"] is None
     d = decide(_pred([0.6, 0.3, 0.1], ood=1.0))
     assert d["status"] == "abstain_low_confidence" and d["reported_class"] is None
-    assert "not validated" in decide(_pred([0.5, 0.3, 0.2], calibrated=False, tau=0.6))["message"]
+    # a loaded model without its reliability bundle never reports a class, however confident
+    d = decide(_pred([0.99, 0.005, 0.005], calibrated=False, tau=None, available=False))
+    assert d["status"] == "reliability_unavailable" and d["reported_class"] is None and d["reason_code"] == "stats_mismatch"
+    assert "checksum differs" in d["message"]
+    # defensive: missing threshold or OOD score also withholds, even if the state claims availability
+    assert decide(_pred([0.99, 0.005, 0.005], ood=None))["status"] == "reliability_unavailable"
 
 
 # --------------------------------------------------------------------- manifest + reliability-aware API
@@ -241,16 +247,61 @@ def synthetic_model(tmp_path, monkeypatch):
 
 
 def test_manifest_applies_only_to_its_checkpoint(synthetic_model):
-    rel, status = Reliability.load(synthetic_model["man"], "0" * 64)
-    assert rel is None and "SHA-256 differs" in status
-    rel, status = Reliability.load(synthetic_model["man"], synthetic_model["man"]["checkpoint"]["sha256"])
-    assert status == "applied" and rel.temperature == 2.0 and rel.tau == 0.4
+    rel, st = Reliability.load(synthetic_model["man"], "0" * 64)
+    assert rel is None and st["code"] == "checkpoint_mismatch" and "SHA-256 differs" in st["reason"]
+    rel, st = Reliability.load(synthetic_model["man"], synthetic_model["man"]["checkpoint"]["sha256"])
+    assert st["code"] == "applied" and st["available"] and rel.temperature == 2.0 and rel.tau == 0.4
     bad = dict(synthetic_model["man"], ood={"threshold": 1.0})  # malformed: no stats_file
-    rel, status = Reliability.load(bad, bad["checkpoint"]["sha256"])
-    assert rel is None and "malformed" in status
+    rel, st = Reliability.load(bad, bad["checkpoint"]["sha256"])
+    assert rel is None and st["code"] == "malformed_manifest"
     synthetic_model["stats"].write_bytes(b"tampered")
-    rel, status = Reliability.load(synthetic_model["man"], synthetic_model["man"]["checkpoint"]["sha256"])
-    assert rel is None and "checksum" in status
+    rel, st = Reliability.load(synthetic_model["man"], synthetic_model["man"]["checkpoint"]["sha256"])
+    assert rel is None and st["code"] == "stats_mismatch" and "checksum" in st["reason"]
+
+
+def _with_stats(sm, **arrays):
+    """Rewrite the statistics file and re-pin its checksum in a copy of the manifest."""
+    np.savez(sm["stats"], **arrays)
+    return {**sm["man"], "ood": {**sm["man"]["ood"], "stats_sha256": hashlib.sha256(sm["stats"].read_bytes()).hexdigest()}}
+
+
+@pytest.mark.parametrize("change,code", [
+    (lambda m: {**m, "calibration": {"temperature": 0.0}}, "invalid_parameters"),
+    (lambda m: {**m, "calibration": {"temperature": float("nan")}}, "invalid_parameters"),
+    (lambda m: {**m, "calibration": {"temperature": "hot"}}, "invalid_parameters"),
+    (lambda m: {**m, "abstention": {"threshold": 1.5}}, "invalid_parameters"),
+    (lambda m: {**m, "abstention": {"threshold": -0.1}}, "invalid_parameters"),
+    (lambda m: {**m, "ood": {**m["ood"], "threshold": float("inf")}}, "invalid_parameters"),
+    (lambda m: {**m, "ood": {**m["ood"], "threshold": -5.0}}, "invalid_parameters"),
+    (lambda m: {**m, "classes": ["a", "b", "c"]}, "invalid_parameters"),
+    (lambda m: {k: v for k, v in m.items() if k != "calibration"}, "malformed_manifest"),
+    (lambda m: {**m, "ood": {**m["ood"], "stats_file": "runs/x/nothing_here.npz"}}, "missing_stats"),
+    (lambda m: None, "missing_manifest"),
+    (lambda m: ["not", "an", "object"], "malformed_manifest"),
+])
+def test_reliability_bundle_validation(synthetic_model, change, code):
+    man = change(synthetic_model["man"])
+    rel, st = Reliability.load(man, synthetic_model["man"]["checkpoint"]["sha256"], synthetic_model["ckpt"], CLASSES, 256)
+    assert rel is None and st["available"] is False and st["code"] == code, st
+
+
+@pytest.mark.parametrize("arrays", [
+    {"means": np.full((3, 256), np.nan), "precision": np.eye(256)},                 # NaN means
+    {"means": np.zeros((2, 256)), "precision": np.eye(256)},                        # wrong number of classes
+    {"means": np.zeros((3, 128)), "precision": np.eye(128)},                        # wrong embedding size
+    {"means": np.zeros((3, 256)), "precision": np.eye(255)},                        # precision shape
+    {"means": np.zeros((3, 256)), "precision": np.triu(np.ones((256, 256)))},       # not symmetric
+    {"means": np.zeros((3, 256)), "precision": -np.eye(256)},                       # non-positive diagonal
+    {"means": np.zeros((3, 256))},                                                  # missing precision
+    {"means": np.zeros((3, 256)), "precision": np.eye(256), "temperature": 3.0},     # disagrees with manifest T=2
+])
+def test_reliability_statistics_validation(synthetic_model, arrays):
+    man = _with_stats(synthetic_model, **arrays)
+    rel, st = Reliability.load(man, man["checkpoint"]["sha256"], synthetic_model["ckpt"], CLASSES, 256)
+    assert rel is None and st["code"] == "invalid_parameters", st
+    ok = _with_stats(synthetic_model, means=np.zeros((3, 256)), precision=np.eye(256), temperature=2.0, tau=0.4, ood_threshold=1e9)
+    rel, st = Reliability.load(ok, ok["checkpoint"]["sha256"], synthetic_model["ckpt"], CLASSES, 256)
+    assert st["code"] == "applied", st
 
 
 def test_api_reliability_response_schema(synthetic_model):
@@ -269,20 +320,79 @@ def test_api_reliability_response_schema(synthetic_model):
         z = np.log(raw) / 2.0
         assert np.allclose(softmax(z), [out["probabilities"][c] for c in CLASSES], atol=1e-6)
         assert out["ood"]["available"] and out["ood"]["flagged"] is False  # threshold 1e9
-        assert out["explanation"]["target_class"] == out["predicted_class"]
+        assert out["reliability"] == {"available": True, "code": "applied", "reason": out["reliability"]["reason"]}
+        # ordinary prediction: no Grad-CAM
+        assert out["explanation"]["requested"] is False and out["gradcam_png"] is None and out["heatmap_png"] is None
+        assert out["image_png"].startswith("data:image/png;base64,")
         assert out["model"]["model_version"] == "0.0.1"
+        r1 = c.post("/api/predict?explain=true", files={"file": ("x.png", _png(arr), "image/png")}).json()
+        assert r1["explanation"]["requested"] and r1["explanation"]["target_class"] == out["predicted_class"]
+        assert r1["explanation"]["target_class_source"] == "highest_score" and r1["gradcam_png"].startswith("data:image/png")
+        assert r1["probabilities"] == out["probabilities"] and r1["decision"] == out["decision"]
         r2 = c.post("/api/predict?target_class=pituitary", files={"file": ("x.png", _png(arr), "image/png")}).json()
         assert r2["explanation"]["target_class"] == "pituitary" and r2["probabilities"] == out["probabilities"]
+        assert r2["explanation"]["target_class_source"] == "requested" and r2["heatmap_png"].startswith("data:image/png")
         assert c.post("/api/predict?target_class=notumor", files={"file": ("x.png", _png(arr), "image/png")}).status_code == 422
 
 
-def test_api_without_matching_manifest_says_so(synthetic_model, monkeypatch):
-    monkeypatch.setenv("MRITRUST_MANIFEST", str(synthetic_model["manifest"].parent / "missing.json"))
-    arr = np.random.default_rng(0).integers(0, 255, (256, 256), dtype=np.uint8)
+def _reliability_breakers(sm):
+    """Each yields a loaded model whose reliability bundle is unavailable for a different reason."""
+    def missing_manifest():
+        return str(sm["manifest"].parent / "missing.json")
+    def wrong_hash():
+        m = {**sm["man"], "checkpoint": {"sha256": "0" * 64}}
+        p = sm["manifest"].parent / "wrong_hash.json"; p.write_text(json.dumps(m)); return str(p)
+    def stats_tampered():
+        sm["stats"].write_bytes(b"tampered"); return str(sm["manifest"])
+    def stats_missing():
+        sm["stats"].unlink(); return str(sm["manifest"])
+    def invalid_number():
+        m = {**sm["man"], "calibration": {"temperature": -1.0}}
+        p = sm["manifest"].parent / "neg_t.json"; p.write_text(json.dumps(m)); return str(p)
+    def malformed_json():
+        p = sm["manifest"].parent / "broken.json"; p.write_text("{not json"); return str(p)
+    def nan_stats():
+        m = _with_stats(sm, means=np.full((3, 256), np.nan), precision=np.eye(256))
+        p = sm["manifest"].parent / "nan.json"; p.write_text(json.dumps(m)); return str(p)
+    return {"missing_manifest": (missing_manifest, "missing_manifest"), "wrong_hash": (wrong_hash, "checkpoint_mismatch"),
+            "stats_tampered": (stats_tampered, "stats_mismatch"), "stats_missing": (stats_missing, "missing_stats"),
+            "invalid_number": (invalid_number, "invalid_parameters"), "malformed_json": (malformed_json, "malformed_manifest"),
+            "nan_stats": (nan_stats, "invalid_parameters")}
+
+
+@pytest.mark.parametrize("case", ["missing_manifest", "wrong_hash", "stats_tampered", "stats_missing", "invalid_number",
+                                  "malformed_json", "nan_stats"])
+def test_api_withholds_class_when_reliability_unavailable(synthetic_model, monkeypatch, case):
+    make, code = _reliability_breakers(synthetic_model)[case]
+    monkeypatch.setenv("MRITRUST_MANIFEST", make())
+    arr = np.zeros((256, 256), np.uint8)
+    arr[40:216, 40:216] = np.random.default_rng(0).integers(20, 220, (176, 176))
     with TestClient(api.app) as c:
-        out = c.post("/api/predict", files={"file": ("x.png", _png(arr), "image/png")}).json()
-    assert out["calibration"]["applied"] is False and out["ood"]["available"] is False
-    assert out["probabilities"] == out["raw_probabilities"] and out["uncertainty"]["threshold_validated"] is False
+        h = c.get("/api/health").json()
+        assert h["model_loaded"] is True and h["reliability_state"]["available"] is False and h["reliability_state"]["code"] == code
+        assert "reliability_unavailable" in h["decision_statuses"]
+        assert c.get("/api/model").json()["reliability_state"]["code"] == code
+        r = c.post("/api/predict", files={"file": ("x.png", _png(arr), "image/png")})
+        assert r.status_code == 200
+        out = r.json()
+        assert out["decision"]["status"] == "reliability_unavailable" and out["reported_class"] is None
+        assert out["decision"]["reason_code"] == code and out["reliability"]["available"] is False
+        assert out["calibration"]["applied"] is False and out["ood"]["available"] is False
+        assert out["uncertainty"]["abstention_threshold"] is None and out["uncertainty"]["below_threshold"] is None
+        assert out["probabilities"] == out["raw_probabilities"]
+        assert out["predicted_class"] in CLASSES  # scores still shown for transparency
+        # explanations remain available on request, and still report no class
+        ex = c.post("/api/predict?explain=true", files={"file": ("x.png", _png(arr), "image/png")}).json()
+        assert ex["decision"]["status"] == "reliability_unavailable" and ex["gradcam_png"].startswith("data:image/png")
+
+
+def test_model_unavailable_is_distinct_from_reliability_unavailable(synthetic_model, monkeypatch, tmp_path):
+    monkeypatch.setenv("MRITRUST_CHECKPOINT", str(tmp_path / "absent.pt"))
+    with TestClient(api.app) as c:
+        h = c.get("/api/health").json()
+        assert h["model_loaded"] is False and h["reliability_state"] is None
+        r = c.post("/api/predict", files={"file": ("x.png", _png(np.full((100, 100), 7, np.uint8) + np.eye(100, dtype=np.uint8)), "image/png")})
+        assert r.status_code == 503
 
 
 def test_report_and_figure_endpoints_are_whitelisted():
@@ -341,10 +451,10 @@ def test_mps_matches_cpu():
     from mritrust.models.predict import Predictor
     rng = np.random.default_rng(0)
     img = Image.fromarray(rng.integers(0, 255, (256, 256), dtype=np.uint8))
-    a = Predictor(CKPT, "cpu").predict(img)
-    b = Predictor(CKPT, "mps").predict(img)
+    a = Predictor(CKPT, "cpu").predict(img, explain=True)
+    b = Predictor(CKPT, "mps").predict(img, explain=True)
     assert np.allclose(a.raw_probs, b.raw_probs, atol=1e-3) and a.top_class == b.top_class
-    assert np.corrcoef(a.cam.ravel(), b.cam.ravel())[0, 1] > 0.99
+    assert np.corrcoef(a.explanation.cam.ravel(), b.explanation.cam.ravel())[0, 1] > 0.99
 
 
 @needs_checkpoint
@@ -352,5 +462,5 @@ def test_inference_is_deterministic_on_cpu():
     from mritrust.models.predict import Predictor
     p = Predictor(CKPT, "cpu")
     img = Image.fromarray(np.random.default_rng(3).integers(0, 255, (256, 256), dtype=np.uint8))
-    a, b = p.predict(img), p.predict(img)
-    assert np.array_equal(a.raw_probs, b.raw_probs) and np.array_equal(a.cam, b.cam)
+    a, b = p.predict(img, explain=True), p.predict(img, explain=True)
+    assert np.array_equal(a.raw_probs, b.raw_probs) and np.array_equal(a.explanation.cam, b.explanation.cam)
