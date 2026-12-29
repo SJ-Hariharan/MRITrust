@@ -5,6 +5,8 @@
 
 **Leakage-aware evaluation of brain-MRI tumour-type classifiers, with Grad-CAM diagnostics: an educational research prototype.**
 
+Made by [Hariharan S J](https://hariharansj.com).
+
 > **Not a medical device. Not a diagnostic, detection or triage tool.** The models classify the tumour
 > *type* (glioma, meningioma, pituitary) of curated 2-D slices that were selected because they contain
 > a tumour. They have no "no tumour" class and cannot tell anyone whether they have a brain tumour.
